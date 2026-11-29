@@ -26,8 +26,8 @@
 //   The popup and options pages read and write auth, history and settings
 //   through lib/ modules and chrome.storage directly; nothing sends them here.
 //   From content script:
-//     { kind: "page:loaded",  url: string, title: string }
-//       Only the sender's tab is used; the fields are ignored.
+//     { kind: "page:loaded" }
+//       Carries no address or title: only the sender's tab is used.
 //     { kind: "reputation:scan" }
 //       Scans the address this worker recorded when it offered the scan in
 //       that tab (lib/offered-scan.ts), never one the page sends.

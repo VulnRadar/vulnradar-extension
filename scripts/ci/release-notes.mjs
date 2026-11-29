@@ -8,7 +8,7 @@
 // know about it. No dependencies.
 
 import { readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { runDirectly } from "./run-directly.mjs";
 
 /** The text under `## [version] - YYYY-MM-DD`, up to the next version. */
 export function notesFor(changelog, version) {
@@ -35,10 +35,7 @@ export function notesFor(changelog, version) {
   return notes;
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+if (runDirectly(import.meta.url)) {
   const [version, file = "CHANGELOG.md"] = process.argv.slice(2);
   try {
     if (!version) throw new Error("usage: release-notes.mjs <version> [file]");

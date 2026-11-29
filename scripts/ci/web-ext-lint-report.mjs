@@ -15,7 +15,7 @@
 // a workflow command or the job summary.
 
 import { appendFileSync, readFileSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { runDirectly } from "./run-directly.mjs";
 
 /** A file name or message made safe for a `::error` command or a table cell. */
 function plain(text, allowed) {
@@ -152,9 +152,6 @@ export function main(argv, env = process.env) {
     : 0;
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
-) {
+if (runDirectly(import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }
