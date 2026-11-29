@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import { normalizeApiHost } from "./scripts/manifest.mjs";
 
-const root = resolve(__dirname, "src");
+const root = resolve(import.meta.dirname, "src");
 
 // This config builds the extension *pages* only (popup, options, welcome) -
 // each loaded by the browser as a real HTML document via
@@ -45,11 +45,11 @@ export default defineConfig(({ mode }) => ({
   // store zip. The Chrome Web Store / AMO listing screenshots deliberately
   // live in ../store-assets instead, outside publicDir, since the extension
   // never references them.
-  publicDir: resolve(__dirname, "public"),
+  publicDir: resolve(import.meta.dirname, "public"),
   define: API_HOST_DEFINE,
   resolve: {
     alias: {
-      "@": resolve(__dirname, "src/lib"),
+      "@": resolve(import.meta.dirname, "src/lib"),
     },
   },
   // Explicit empty PostCSS config so Vite stops here instead of walking up
@@ -61,7 +61,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    outDir: resolve(__dirname, "dist-build"),
+    outDir: resolve(import.meta.dirname, "dist-build"),
     emptyOutDir: true,
     // Not "esbuild": Vite 8 unbundled it, so naming it explicitly fails
     // with "Cannot find package 'esbuild'" unless it is added as a direct
@@ -72,16 +72,15 @@ export default defineConfig(({ mode }) => ({
     target: "es2022",
     rollupOptions: {
       input: {
-        popup: resolve(__dirname, "src/popup.html"),
-        options: resolve(__dirname, "src/options.html"),
-        welcome: resolve(__dirname, "src/welcome.html"),
+        popup: resolve(import.meta.dirname, "src/popup.html"),
+        options: resolve(import.meta.dirname, "src/options.html"),
+        welcome: resolve(import.meta.dirname, "src/welcome.html"),
       },
       output: {
         entryFileNames: "[name].js",
         chunkFileNames: "chunks/[name]-[hash].js",
         assetFileNames: "assets/[name][extname]",
         format: "esm",
-        inlineDynamicImports: false,
       },
     },
   },

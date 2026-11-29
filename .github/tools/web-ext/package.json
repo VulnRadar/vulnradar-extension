@@ -5,10 +5,11 @@
   "description": "Pinned web-ext for the extension lint in CI. A package of its own so its dependency tree stays out of the tree that emits the shipped content script.",
   "license": "GPL-3.0",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.12.0"
   },
   "overrides": {
-    "deepmerge": "4.1.1"
+    "deepmerge": "4.1.1",
+    "encoding-sniffer": "1.0.2"
   },
   "devDependencies": {
     "web-ext": "10.8.0"

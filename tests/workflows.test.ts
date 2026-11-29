@@ -54,6 +54,22 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
     }
   });
 
+  it("install every tree through the script that refuses warnings", () => {
+    let installs = 0;
+    for (const file of files) {
+      const text = read(file);
+      expect(text, file).not.toMatch(/^\s*(?:run: )?npm (?:ci|install|i)\b/m);
+      installs += text.match(
+        /node [^\n]*scripts\/ci\/clean-install\.mjs/g,
+      )!.length;
+    }
+    expect(installs).toBe(5);
+  });
+
+  it("fail a pull request on a vulnerable dependency of any severity", () => {
+    expect(read(".github/workflows/ci.yml")).toContain("fail-on-severity: low");
+  });
+
   it("install the lint tool without running its install scripts", () => {
     let installs = 0;
     for (const file of files) {
@@ -61,7 +77,8 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
         for (const step of steps(job)) {
           if (!step.includes("working-directory: .github/tools/web-ext"))
             continue;
-          for (const line of step.match(/npm ci.*$/gm) ?? []) {
+          for (const line of step.match(/node .*clean-install\.mjs.*$/gm) ??
+            []) {
             installs += 1;
             expect(line, file).toContain("--ignore-scripts");
           }

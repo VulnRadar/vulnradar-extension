@@ -95,7 +95,7 @@ for (const [name, entry] of [
         output: {
           entryFileNames: `${name}.js`,
           format: "iife",
-          inlineDynamicImports: true,
+          codeSplitting: false,
         },
       },
     },

@@ -67,14 +67,11 @@ jobs:
           echo "The lockfile carries the Linux native bindings."
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Audit dependencies
-        # No `--omit=dev`: the dev tree (vite, rolldown, sharp, archiver) is
-        # what emits content.js, the script injected into every page the user
-        # visits, so a compromised build dependency writes straight into an
-        # artifact shipped through the Chrome Web Store and AMO.
-        run: npm audit --audit-level=high
+        # Fails on a deprecation warning in the install log and on any audit
+        # finding, dev dependencies included: the dev tree (vite, rolldown,
+        # sharp, archiver) is what emits content.js, the script injected into
+        # every page the user visits.
+        run: node scripts/ci/clean-install.mjs
 
       - name: Check registry signatures
         # A tarball swapped after publish, or a package served by something
@@ -126,7 +123,7 @@ jobs:
           mkdir -p "$dir"
           unzip -q "vulnradar-extension-v${VERSION}-source.zip" -d "$dir"
           cd "$dir"
-          npm ci --no-audit --no-fund
+          node scripts/ci/clean-install.mjs
           npm run build
           npm test
 
@@ -147,7 +144,7 @@ jobs:
         # in lint-exceptions.json that no longer matches an error fails too.
         run: |
           set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund
+          node "$GITHUB_WORKSPACE/scripts/ci/clean-install.mjs" --ignore-scripts
           npx --no-install web-ext lint \
             --source-dir "$GITHUB_WORKSPACE/dist-firefox" \
             --output json > "$RUNNER_TEMP/web-ext-lint.json" || true
@@ -155,13 +152,10 @@ jobs:
             "$RUNNER_TEMP/web-ext-lint.json" lint-exceptions.json
         working-directory: .github/tools/web-ext
 
-      - name: Audit the lint tool
+      - name: Check the lint tool's registry signatures
         # On the schedule, not per pull request: nothing in this tree ships.
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          set -euo pipefail
-          npm audit --audit-level=high
-          npm audit signatures
+        run: npm audit signatures
         working-directory: .github/tools/web-ext
 
       - name: Report outdated packages
@@ -205,7 +199,7 @@ jobs:
       - name: Review the dependencies this pull request changes
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
-          fail-on-severity: high
+          fail-on-severity: low
           fail-on-scopes: runtime, development
           comment-summary-in-pr: never
 

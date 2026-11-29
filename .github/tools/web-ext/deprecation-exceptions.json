@@ -1,0 +1,6 @@
+[
+  {
+    "package": "eslint@9.39.4",
+    "reason": "addons-linter, inside web-ext, pins it and does not run on ESLint 10. Nothing in this tree ships. Remove when mozilla/addons-linter#6222 is released."
+  }
+]

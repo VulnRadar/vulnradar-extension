@@ -179,8 +179,8 @@ jobs:
         # files take part, and without .github, so the SBOM below describes the
         # extension's tree and not the lint tool's.
         #
-        # npm ci keeps its install scripts (native packages need them), which
-        # is why this job has no write access and no OIDC token.
+        # The install keeps its install scripts (native packages need them),
+        # which is why this job has no write access and no OIDC token.
         env:
           VERSION: ${{ needs.gate.outputs.version }}
         run: |
@@ -190,7 +190,7 @@ jobs:
           mkdir -p "${ARTIFACT_DIR}" "${SRC_DIR}"
           git archive "${GITHUB_SHA}" -- . ':(exclude).github' | tar -x -C "${SRC_DIR}"
           cd "${SRC_DIR}"
-          npm ci
+          node scripts/ci/clean-install.mjs
           # The full chain: package.mjs refuses to ship a build containing
           # sourcemaps, and package-source.mjs produces the source archive
           # AMO review asks for.
@@ -284,7 +284,7 @@ jobs:
       - name: Lint the Firefox package the way AMO does
         run: |
           set -euo pipefail
-          npm ci --ignore-scripts --no-audit --no-fund
+          node "$GITHUB_WORKSPACE/scripts/ci/clean-install.mjs" --ignore-scripts
           npx --no-install web-ext lint \
             --source-dir "${RUNNER_TEMP}/dist-firefox" \
             --output json > "${RUNNER_TEMP}/web-ext-lint.json" || true

@@ -23,6 +23,8 @@ node scripts/verify-dist.mjs   # what the built manifests ask for
 
 CI runs all of these on every pull request and daily, lints the Firefox build with `web-ext` (its own package under `.github/tools/web-ext`), rebuilds from the source package alone, checks the workflows and scans for secrets.
 
+CI installs with `node scripts/ci/clean-install.mjs`, which fails on any `npm audit` finding and on any deprecation warning. Fix one by upgrading, replacing or overriding the package, with a version at least three days old. The one exception, ESLint 9 inside the lint tool, is listed with its reason in `.github/tools/web-ext/deprecation-exceptions.json`; the install fails once it no longer applies.
+
 ## How it is put together
 
 The extension is Manifest V3, in TypeScript, with `lit-html` for its pages and `webextension-polyfill` for one browser API in Chrome and Firefox.
