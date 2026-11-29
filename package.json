@@ -28,16 +28,16 @@
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {
-    "@types/chrome": "^0.3.7",
+    "@types/chrome": "^0.3.8",
     "@types/firefox-webext-browser": "^143.0.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/webextension-polyfill": "^0.12.6",
     "archiver": "^8.0.0",
     "prettier": "3.10.1",
     "sharp": "^0.35.5",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "overrides": {
     "minimatch@>=10.0.0 <=11.0.8": "11.0.8"
