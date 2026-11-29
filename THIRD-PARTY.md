@@ -1,7 +1,7 @@
 # Third-party notices
 
 The VulnRadar browser extension is licensed under the GNU General Public
-License v3.0. The full text is in the `LICENSE` file shipped alongside this
+License v3.0 only (GPL-3.0-only). The full text is in the `LICENSE` file shipped alongside this
 one, both inside the packaged extension and in the source tree.
 
 The build inlines the two runtime dependencies below verbatim into the shipped

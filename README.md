@@ -112,6 +112,8 @@ Please report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes
 
 ## License
 
-[GPL-3.0](LICENSE). Both store packages carry the license and the notices in [THIRD-PARTY.md](THIRD-PARTY.md) for the MPL-2.0 (`webextension-polyfill`) and BSD-3-Clause (`lit-html`) code built into them.
+Copyright (C) 2026 the VulnRadar authors. Licensed under the [GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`). The VulnRadar name and logo are not covered by this license.
+
+Both store packages carry the license and the notices in [THIRD-PARTY.md](THIRD-PARTY.md) for the MPL-2.0 (`webextension-polyfill`) and BSD-3-Clause (`lit-html`) code built into them.
 
 Made by [RejectModders](https://github.com/RejectModders). Hosted by [WSLATL](https://wslatl.com).
