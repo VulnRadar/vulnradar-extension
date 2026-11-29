@@ -375,6 +375,11 @@ jobs:
           DIR="${RUNNER_TEMP}/release-artifacts"
           # Exactly the files the step above summed, and the sums themselves.
           mapfile -t NAMES < <(awk '{ print $2 }' "${DIR}/sha256sums.txt")
+          # set -e does not see a failure inside the process substitution.
+          if [ "${#NAMES[@]}" -ne 4 ]; then
+            echo "::error::sha256sums.txt does not name the four release files."
+            exit 1
+          fi
           NAMES+=("sha256sums.txt" "sha256sums.txt.cert")
           FILES=("${NAMES[@]/#/${DIR}/}")
           # The files were built from this commit. A tag moved since then would

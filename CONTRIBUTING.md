@@ -23,7 +23,7 @@ node scripts/verify-dist.mjs   # what the built manifests ask for
 
 CI runs all of these on every pull request and daily, lints the Firefox build with `web-ext` (its own package under `.github/tools/web-ext`), rebuilds from the source package alone, checks the workflows and scans for secrets.
 
-CI installs with `node scripts/ci/clean-install.mjs`, which fails on any `npm audit` finding and on any deprecation warning. Fix one by upgrading, replacing or overriding the package, with a version at least three days old. The one exception, ESLint 9 inside the lint tool, is listed with its reason in `.github/tools/web-ext/deprecation-exceptions.json`; the install fails once it no longer applies.
+CI installs with `node scripts/ci/clean-install.mjs`, which fails on any `npm audit` finding and on any deprecation warning. Fix one by upgrading, replacing or overriding the package, with a version at least three days old. This holds for the lint tool too, so an advisory with no fixed version stops pull requests and releases until the package is replaced. The one exception, ESLint 9 inside the lint tool, is listed with its reason in `.github/tools/web-ext/deprecation-exceptions.json`; the install fails once it no longer applies.
 
 ## How it is put together
 
@@ -59,7 +59,7 @@ Branch from `main` as `type/short-topic`, use [Conventional Commits](https://www
 
 ## Releasing
 
-1. In one pull request: set the version with `npm version X.Y.Z --no-git-tag-version`, give its section in `CHANGELOG.md` the release date (`## [X.Y.Z] - YYYY-MM-DD`), and update the versions in `THIRD-PARTY.md` if they moved. Both manifests take the version from `package.json`.
+1. In one pull request: set the version with `npm version X.Y.Z --no-git-tag-version`, give its section in `CHANGELOG.md` the release date (`## [X.Y.Z] - YYYY-MM-DD`), and update the versions in `THIRD-PARTY.md` if they moved. Both manifests take the version from `package.json`. The section becomes the release notes word for word, so it also carries any publishing or rollback step particular to that version.
 2. After it is merged, tag that commit of `main` as `vX.Y.Z` and push the tag.
 
 The release workflow waits for a green CI run on the commit, builds the store packages and the source package, lints the Firefox build and publishes a GitHub Release with an SBOM and a signed `sha256sums.txt`. It refuses a tag that is not on `main`, is lower than an earlier one, or does not match `package.json` and the changelog. It never replaces a published file: if a run stops after creating the release, delete that unfinished release by hand and run the workflow again.

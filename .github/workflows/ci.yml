@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
   # Daily: an advisory, a package falling behind or a runner image can break
   # main without a commit. The same checks run, plus the outdated report and
-  # the audit of the lint tool.
+  # the signature check of the lint tool.
   schedule:
     - cron: "23 6 * * *"
 
@@ -153,7 +153,8 @@ jobs:
         working-directory: .github/tools/web-ext
 
       - name: Check the lint tool's registry signatures
-        # On the schedule, not per pull request: nothing in this tree ships.
+        # The install above already audits this tree. Signatures are checked on
+        # the schedule: nothing in it ships.
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm audit signatures
         working-directory: .github/tools/web-ext

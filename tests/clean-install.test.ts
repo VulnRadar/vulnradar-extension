@@ -1,8 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { judge } from "../scripts/ci/clean-install.mjs";
+import { judge, main } from "../scripts/ci/clean-install.mjs";
 
 /**
  * scripts/ci/clean-install.mjs is how CI installs: a deprecation warning in the
@@ -59,6 +59,76 @@ describe("an install log", () => {
       { package: "eslint@9.39.4", reason: " " },
     ]);
     expect(result.malformed).toHaveLength(2);
+  });
+});
+
+describe("the install run", () => {
+  // main() echoes the log it judged; keep the pretend warnings out of CI logs.
+  beforeEach(() => {
+    vi.spyOn(process.stdout, "write").mockReturnValue(true);
+    vi.spyOn(process.stderr, "write").mockReturnValue(true);
+    vi.spyOn(console, "log").mockImplementation(() => {});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  type Result = { status: number | null; stdout?: string; stderr?: string };
+  const OK: Result = { status: 0, stdout: "added 1 package", stderr: "" };
+
+  /** An npm that answers from the table and records what it was asked. */
+  function fake(ci: Result, audit: Result = OK) {
+    const calls: string[][] = [];
+    const run = (args: string[]) => {
+      calls.push(args);
+      return args[0] === "ci" ? ci : audit;
+    };
+    return { calls, run };
+  }
+
+  it("installs, then audits at every severity", () => {
+    const npm = fake(OK);
+    expect(main(["--ignore-scripts"], npm.run)).toBe(0);
+    // The log level and colour come last, so no npmrc, environment variable or
+    // flag can hide a warning or dress it so it is not recognised.
+    expect(npm.calls).toEqual([
+      ["ci", "--ignore-scripts", "--loglevel=warn", "--color=false"],
+      ["audit", "--audit-level=info"],
+    ]);
+  });
+
+  it.each([["--silent"], ["--loglevel=error"], ["--omit=dev"]])(
+    "runs nothing for the flag %s",
+    (flag) => {
+      const npm = fake(OK);
+      expect(main([flag], npm.run)).toBe(1);
+      expect(npm.calls).toEqual([]);
+    },
+  );
+
+  it("fails with a failed install, and does not audit it", () => {
+    for (const status of [1, null]) {
+      const npm = fake({ status });
+      expect(main([], npm.run), String(status)).not.toBe(0);
+      expect(npm.calls).toHaveLength(1);
+    }
+  });
+
+  it("fails with a failed or interrupted audit", () => {
+    for (const status of [1, null]) {
+      expect(main([], fake(OK, { status }).run), String(status)).not.toBe(0);
+    }
+  });
+
+  it("fails on a warning written to either stream, coloured or not", () => {
+    const warning =
+      "\u001b[33mnpm\u001b[39m \u001b[33mwarn\u001b[39m deprecated left-pad@1.0.0: old";
+    for (const result of [
+      { status: 0, stderr: warning },
+      { status: 0, stdout: "npm warn deprecated left-pad@1.0.0: old" },
+    ]) {
+      const npm = fake(result);
+      expect(main([], npm.run)).toBe(1);
+      expect(npm.calls).toHaveLength(1);
+    }
   });
 });
 

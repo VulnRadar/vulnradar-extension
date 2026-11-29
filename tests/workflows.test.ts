@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -54,16 +55,45 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
     }
   });
 
+  // Any spelling of an install, anywhere on a line, with flags before it.
+  const NPM_INSTALL =
+    /\bnpm\s+(?:--?\S+(?:\s+[^-\s]\S*)?\s+)*(?:ci|clean-install|ic|install-clean|install|i|add)(?![\w-])/;
+
+  it("recognise an install however it is written", () => {
+    for (const line of [
+      "run: npm ci",
+      "cd x && npm ci --ignore-scripts",
+      "npm clean-install",
+      "npm --prefix tool ci",
+      "npm i left-pad",
+    ]) {
+      expect(line).toMatch(NPM_INSTALL);
+    }
+    for (const line of ["npm audit signatures", "npm run build", "npm test"]) {
+      expect(line).not.toMatch(NPM_INSTALL);
+    }
+  });
+
   it("install every tree through the script that refuses warnings", () => {
     let installs = 0;
     for (const file of files) {
-      const text = read(file);
-      expect(text, file).not.toMatch(/^\s*(?:run: )?npm (?:ci|install|i)\b/m);
-      installs += text.match(
-        /node [^\n]*scripts\/ci\/clean-install\.mjs/g,
-      )!.length;
+      for (const line of read(file).split("\n")) {
+        if (line.trimStart().startsWith("#")) continue;
+        expect(line, file).not.toMatch(NPM_INSTALL);
+        if (/\bnode .*scripts\/ci\/clean-install\.mjs/.test(line))
+          installs += 1;
+      }
     }
     expect(installs).toBe(5);
+  });
+
+  // An npmrc can change what npm prints and where it installs from.
+  it.skipIf(!existsSync(resolve(ROOT, ".git")))("keep no npmrc", () => {
+    const tracked = execFileSync("git", ["ls-files"], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    expect(tracked).not.toMatch(/(^|\/)\.npmrc$/m);
   });
 
   it("fail a pull request on a vulnerable dependency of any severity", () => {
@@ -124,6 +154,8 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
   it("sign only files that match the build job's hashes, and replace none", () => {
     const job = release.get("release")!;
     expect(job).toContain("needs.build.outputs.sums");
+    // An empty or short list would publish the sums without the packages.
+    expect(job).toContain('if [ "${#NAMES[@]}" -ne 4 ]; then');
     expect(job).not.toContain("--clobber");
   });
 
