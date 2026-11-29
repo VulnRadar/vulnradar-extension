@@ -23,6 +23,7 @@ Includes the changes made as 0.2.2, which was not released.
 
 ### Fixed
 
+- A refusal that is not about the key, such as new terms waiting to be accepted, no longer deletes the saved API key. The popup and Options ask you to accept the new terms, with a link.
 - A scan offered on the page card stays usable for a day.
 - Cached results for pages with `@` in the path are no longer deleted, and a new profile records its storage version.
 

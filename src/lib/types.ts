@@ -392,6 +392,7 @@ export interface RateLimitInfo {
 
 export interface ApiError {
   readonly error: string;
+  readonly code?: string;
   readonly limit?: number;
   readonly used?: number;
   readonly remaining?: number;

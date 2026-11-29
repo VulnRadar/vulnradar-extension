@@ -31,6 +31,7 @@ import {
   httpsReferences,
 } from "../lib/format";
 import { ConnectPill } from "./components/connect-pill";
+import { TermsNotice } from "./components/terms-notice";
 import { ScanButton } from "./components/scan-button";
 import { DEFAULT_SETTINGS } from "../lib/types";
 import { tierForScore } from "../lib/badge";
@@ -81,6 +82,7 @@ interface State {
   url: string | null;
   me: AuthMe | null;
   connectionFailed: boolean;
+  termsRequired: boolean;
   isScanning: boolean;
   result: ScanResult | null;
   resultIsStale: boolean;
@@ -118,6 +120,7 @@ const state: State = {
   url: null,
   me: null,
   connectionFailed: false,
+  termsRequired: false,
   isScanning: false,
   result: null,
   resultIsStale: false,
@@ -175,6 +178,7 @@ function App(): TemplateResult {
       initializing: state.initializing,
       onOpenOptions: openOptions,
     })}
+    ${state.termsRequired ? TermsNotice() : null}
     ${ScanButton({
       url: state.url,
       isScanning: state.isScanning,
@@ -1282,6 +1286,7 @@ async function init() {
   const authResult = await refreshMe();
   state.me = authResult.me;
   state.connectionFailed = authResult.connectionFailed;
+  state.termsRequired = authResult.termsRequired;
   // Prefer local cache (no rate-limit cost). Fall back to a single server
   // fetch only when the cache is empty (e.g. fresh install or cleared storage).
   const cached = await getHistory();
