@@ -36,6 +36,16 @@ describe("shouldAutoScanPolicy", () => {
     expect(shouldAutoScanPolicy("https://example.com/a?page=2", ON)).toBeNull();
   });
 
+  // The address of a results page carries the words that were searched for.
+  it.each([
+    ["https://www.google.com/search?q=a+private+question"],
+    ["https://duckduckgo.com/?q=a+private+question"],
+    ["https://www.bing.com/search?q=a+private+question"],
+    ["https://www.google.com/"],
+  ])("skips a search engine: %s", (url) => {
+    expect(shouldAutoScanPolicy(url, ON)).toBe("Skipped (search engine)");
+  });
+
   it("is off when auto-scan is off or paused", () => {
     expect(
       shouldAutoScanPolicy("https://example.com/", DEFAULT_SETTINGS),
