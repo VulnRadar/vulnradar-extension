@@ -116,12 +116,14 @@ describe("Chrome and Firefox manifests stay in step", () => {
     expect(gecko.gecko.id).toBe("support@vulnradar.dev");
     expect(gecko.gecko.strict_min_version).toBe("140.0");
     expect(gecko.gecko_android.strict_min_version).toBe("142.0");
-    // What it sends: the addresses of pages, the API key with its requests, and
-    // the address of a link taken from a page when you scan one.
+    // What it sends: the addresses of pages, the API key with its requests, the
+    // address of a link taken from a page when you scan one, and the search
+    // words in the address of a results page you choose to scan.
     expect(gecko.gecko.data_collection_permissions.required).toEqual([
       "browsingActivity",
       "authenticationInfo",
       "websiteContent",
+      "searchTerms",
     ]);
   });
 
