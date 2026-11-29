@@ -47,18 +47,13 @@ export class VulnRadarApiError extends Error {
 }
 
 /**
- * True when the API rejected the request because the credential itself is
- * invalid or revoked (401/403) - a problem with the user's own setup.
- * Anything else that isn't a clean success - network error, timeout,
- * 5xx, or any other non-2xx status - is a connectivity/service problem,
- * not a bad key, and callers should treat it as such (e.g. "Failed to
- * connect" rather than "Not connected").
+ * True when the API rejected the credential itself: unknown, revoked or
+ * disabled, which it answers with 401. Only this may delete the stored key.
+ * A 403 is a refusal of a good key (new terms to accept, a missing scope), and
+ * anything else is a connectivity or service problem.
  */
 export function isAuthRejection(err: unknown): boolean {
-  return (
-    err instanceof VulnRadarApiError &&
-    (err.status === 401 || err.status === 403)
-  );
+  return err instanceof VulnRadarApiError && err.status === 401;
 }
 
 /** For an error response with no message of its own, e.g. a proxy's 502 page. */

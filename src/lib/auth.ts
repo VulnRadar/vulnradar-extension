@@ -6,7 +6,7 @@
 // and to fetch the user/plan/role. Stores the result in storage.auth.
 
 import { VULNRADAR } from "./constants";
-import { api, isAuthRejection } from "./api";
+import { api, isAuthRejection, VulnRadarApiError } from "./api";
 import { get, set, remove } from "./storage";
 import type { AuthMe } from "./types";
 
@@ -44,9 +44,12 @@ export interface RefreshMeResult {
  * Re-validates the stored key against /me.
  *   - No key stored: { me: null, connectionFailed: false } - genuinely
  *     not connected.
- *   - Key rejected as invalid (401/403): clears storage and returns
+ *   - Key rejected as invalid (401): clears storage and returns
  *     { me: null, connectionFailed: false } - also "not connected",
  *     the user needs to paste a working key.
+ *   - Refused (403), for example until new terms are accepted: storage is
+ *     left alone and the last known account is returned. The next request the
+ *     user makes shows the server's reason.
  *   - Any other failure (network error, timeout, 5xx): storage is left
  *     alone and this returns { me: null, connectionFailed: true } - the
  *     key is likely fine, the API just didn't respond.
@@ -63,6 +66,9 @@ export async function refreshMe(): Promise<RefreshMeResult> {
     if (isAuthRejection(err)) {
       await clear();
       return { me: null, connectionFailed: false };
+    }
+    if (err instanceof VulnRadarApiError && err.status === 403) {
+      return { me: auth.me, connectionFailed: false };
     }
     return { me: null, connectionFailed: true };
   }

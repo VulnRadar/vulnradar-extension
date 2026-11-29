@@ -1649,7 +1649,7 @@ async function init() {
       // Keep the last-known-good identity on screen; just flag the outage.
       authConnectionFailed = true;
     } else {
-      // Key was rejected (401/403) and already cleared from storage.
+      // Key was rejected (401) and already cleared from storage.
       currentAuth = null;
       authConnectionFailed = false;
     }
