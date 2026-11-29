@@ -816,9 +816,9 @@ function SectionAutoScan(): TemplateResult {
           When the extension should automatically scan pages in the background.
           Off by default. An automatic scan never runs active probing or the
           port sweep, and it skips private windows, private addresses
-          (localhost, IP addresses, intranet names) and addresses with a token
-          or key in the query string. The part of the address after # is never
-          sent.
+          (localhost, IP addresses, intranet names), search engines and
+          addresses with a token or key in the query string. The part of the
+          address after # is never sent.
         </div>
       </div>
       ${PauseControl()}
@@ -1511,7 +1511,8 @@ function SectionPrivacy(): TemplateResult {
         <strong>Scans.</strong> When you click "Scan this page" or auto-scan
         fires, the page address is sent and scanned, and the scan is saved to
         your account's history. Auto-scan drops the part after # and skips
-        addresses with a token, key or code in the query string. <br /><br />
+        search engines and addresses with a token, key or code in the query
+        string. <br /><br />
         <strong>Site Alerts</strong>, on unless you turn them off. When you open
         a page, its hostname and its address without the query string or
         fragment are sent to look up whether VulnRadar has scanned it, at most

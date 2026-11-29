@@ -116,10 +116,13 @@ describe("Chrome and Firefox manifests stay in step", () => {
     expect(gecko.gecko.id).toBe("support@vulnradar.dev");
     expect(gecko.gecko.strict_min_version).toBe("140.0");
     expect(gecko.gecko_android.strict_min_version).toBe("142.0");
-    // Declared because the extension reads the address of every tab it runs in.
-    expect(gecko.gecko.data_collection_permissions.required).toContain(
+    // What it sends: the addresses of pages, the API key with its requests, and
+    // the address of a link taken from a page when you scan one.
+    expect(gecko.gecko.data_collection_permissions.required).toEqual([
       "browsingActivity",
-    );
+      "authenticationInfo",
+      "websiteContent",
+    ]);
   });
 
   it("requires Chrome 120, the first with a 30 second alarm period", () => {
