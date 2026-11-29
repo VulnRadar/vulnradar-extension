@@ -1,22 +1,22 @@
 // What the extension is allowed to ask the browser for, and the check that
 // holds a manifest to it.
 //
-// extension/manifest/permissions.allowlist.json is the record. A permission
+// manifest/permissions.allowlist.json is the record. A permission
 // is something a user is shown at install, or that a store reviews, so a new
 // one is a decision and not a side effect of a feature: adding one to a
-// manifest fails until the allowlist names it, and the allowlist is a
-// CODEOWNERS-reviewed path. Equality, not "no more than": an entry the
+// manifest fails until the allowlist names it, and the allowlist is listed
+// in CODEOWNERS. Equality, not "no more than": an entry the
 // manifests no longer request fails too, so the record cannot keep a
 // permission the extension gave up.
 //
-// Shared by tests/extension/manifest.test.ts (the two manifest templates, and
+// Shared by tests/manifest.test.ts (the two manifest templates, and
 // the build output when there is one) and scripts/verify-dist.mjs (what CI
 // built), so the two cannot disagree about what a manifest may contain.
 
 export const HOST_PLACEHOLDER = "__API_HOST__";
 
 export const INCREASE_HINT =
-  "A permission increase needs extension/manifest/permissions.allowlist.json changed in a pull request a CODEOWNER reviews.";
+  "A permission increase needs manifest/permissions.allowlist.json changed in the same pull request. CODEOWNERS lists it.";
 
 /** The directives of a content security policy, by name. */
 export function parseCsp(csp) {

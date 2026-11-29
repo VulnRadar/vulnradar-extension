@@ -4,8 +4,8 @@ import { vi } from "vitest";
  * An in-memory stand-in for `webextension-polyfill`, shared by the suites that
  * import a module which reaches `browser.*`.
  *
- * Install it with a factory, so the real package never has to resolve (the
- * root test job has no extension/node_modules):
+ * Install it with a factory, so the real package, which needs an extension
+ * host, is never loaded:
  *
  *   vi.mock("webextension-polyfill", async () => ({
  *     default: (await import("./_polyfill-fake")).fake,

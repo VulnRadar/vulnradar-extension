@@ -17,10 +17,8 @@ import type { NotificationThreshold, Severity } from "../src/lib/types";
  * typecheck + format + build. These cover the pure modules where a regression
  * is both cheap to catch and expensive to ship.
  *
- * See vitest.config.ts for why these live here and how they run, and
- * tests/extension/pure-modules.test.ts in the repo root for the suites that
- * cross-check the extension against the app (URL patterns, scan-target
- * classification, the severity token ramp).
+ * See vitest.config.ts for how these run, and pure-modules.test.ts for URL
+ * patterns, scan-target classification and scan deadlines.
  */
 
 const SEVERITIES: readonly Severity[] = [

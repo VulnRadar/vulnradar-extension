@@ -1,11 +1,11 @@
 // The 18 scanner categories, with human-readable labels and the
 // "what this checks" tooltip copy. This is a hand-maintained copy, not a
-// shared import: the extension is a separate build target that can't import
-// from the Next.js app's lib/ or components/. What is held to the app is the
-// ids and which of them are on by default: tests/extension/pure-modules.test.ts
-// compares them with ALL_CATEGORIES in lib/scanner/types.ts, so a category
-// added there fails the test until it is added here. The labels and the
-// descriptions are the extension's own wording and are not checked.
+// shared import: the app lives in VulnRadar/vulnradar.dev and the extension
+// cannot import from it. The ids and which of them are on by default copy
+// ALL_CATEGORIES in that repository's lib/scanner/types.ts (plus active
+// probing, off by default). Nothing here can compare the two, so a category
+// added there has to be added here by hand. The labels and the descriptions
+// are the extension's own wording.
 
 import type { ScannerCategory } from "./types";
 

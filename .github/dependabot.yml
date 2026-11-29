@@ -1,0 +1,72 @@
+version: 2
+updates:
+  # The extension. Only two of its packages are runtime dependencies; the rest
+  # are the toolchain (vite, rolldown, sharp, archiver) that emits content.js,
+  # the script injected into every page the user visits. The dev tree IS the
+  # shipped tree, so all of it is watched.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    # The three-day rule: a version update waits three days after its release
+    # before Dependabot proposes it, so a hijacked release that the registry pulls
+    # within hours never reaches a pull request. Security updates are not held:
+    # GitHub applies cooldown to version updates only.
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    groups:
+      extension-build:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # web-ext, the linter CI runs over the built Firefox package the way AMO's
+  # review does. It is its own package so its ~330-package tree stays out of
+  # the tree that emits content.js. Nothing in it ships; it is watched so the
+  # linter does not fall behind AMO's rules.
+  - package-ecosystem: "npm"
+    directory: "/.github/tools/web-ext"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 2
+    groups:
+      web-ext:
+        patterns:
+          - "*"
+
+  # The digest-pinned CI tools in .github/tools/Dockerfile. Dependabot moves a
+  # FROM line's tag and digest together.
+  - package-ecosystem: "docker"
+    directory: "/.github/tools"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    cooldown:
+      default-days: 3
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "America/Chicago"
+    cooldown:
+      default-days: 3
+    groups:
+      actions:
+        patterns:
+          - "*"
