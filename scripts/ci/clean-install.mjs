@@ -11,8 +11,8 @@
 // is fixed. No dependencies.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { pathToFileURL } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { runDirectly } from "./run-directly.mjs";
 
 const EXCEPTIONS = "deprecation-exceptions.json";
 
@@ -95,9 +95,6 @@ export function main(flags, run = npm) {
   return run(["audit", "--audit-level=info"], { stdio: "inherit" }).status ?? 1;
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
-) {
+if (runDirectly(import.meta.url)) {
   process.exitCode = main(process.argv.slice(2));
 }
