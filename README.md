@@ -40,6 +40,8 @@ Requests go to `https://vulnradar.dev/api/v3/*`, or to the instance you build fo
 
 A scan you start yourself (the popup, the right-click menu, the card's "Scan this site") sends the address you scan.
 
+Every scan the extension starts is sent as private, so its findings are not published on the site's public page on vulnradar.dev, whatever your account's default is.
+
 ## Permissions
 
 Both manifests request exactly this set, and a test fails if this table and the manifests disagree.

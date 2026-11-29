@@ -8,6 +8,7 @@ Includes the changes made as 0.2.2, which was not released.
 
 ### Security
 
+- Scans started from the extension are private. They used to follow the account's default, which publishes a scan's findings on the site's public page, automatic scans included.
 - Site Alerts sends only the hostname and the address without its query string or fragment, and nothing at all for private windows, local names or IP addresses. It used to send each tab's full address, which can carry a password reset or sign-in link.
 - The background accepts a message only from the extension's own pages or content script, and only in the shape it expects. The buttons on the page card answer real clicks only, so a page's script cannot press them.
 - Auto-scan drops the fragment, skips private addresses and any address naming a token, key, session, code or similar in its query (including `apikey`, `sessionid` and `jwt`), never runs active probing or the port sweep, and waits per site between scans.
