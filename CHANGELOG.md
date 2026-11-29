@@ -2,6 +2,18 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.4] - 2026-11-29
+
+### Changed
+
+- Auto-scan skips search engines, so what you search for is not sent.
+- Firefox now declares everything the extension sends: besides browsing activity, your API key (authentication information) and the address of a link you scan from the right-click menu (website content). Firefox asks you to accept this when it updates.
+
+### Publishing
+
+- Upload the Chrome and Firefox packages to the stores by hand, and give Firefox the source package.
+- To roll back, release the earlier code again under a higher version number.
+
 ## [0.2.3] - 2026-11-29
 
 Includes the changes made as 0.2.2, which was not released.
