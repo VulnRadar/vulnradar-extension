@@ -214,6 +214,7 @@ jobs:
           format: cyclonedx-json
           output-file: ${{ runner.temp }}/release-artifacts/vulnradar-extension-v${{ needs.gate.outputs.version }}.sbom.cdx.json
           upload-artifact: false
+          upload-release-assets: false
 
       - name: Record the hashes of the built files
         # security: a job output cannot be changed by a later job, an uploaded
@@ -385,7 +386,7 @@ jobs:
           # The files were built from this commit. A tag moved since then would
           # put them on a release naming different code.
           built=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
-          tagged=$(gh api "repos/${GH_REPO}/commits/tags/${TAG}" --jq .sha)
+          tagged=$(gh api "repos/${GH_REPO}/commits/refs/tags/${TAG}" --jq .sha)
           if [ "$tagged" != "$built" ]; then
             echo "::error::Tag ${TAG} moved while this release was building. Refusing to publish."
             exit 1

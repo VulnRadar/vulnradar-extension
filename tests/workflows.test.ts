@@ -166,6 +166,21 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
     expect(release.get("gate")).toContain('.head_branch == "main"');
   });
 
+  // GitHub answers `commits/tags/<tag>` with an error for an annotated tag,
+  // which would stop every release signed that way. The refs/ form resolves
+  // both kinds to the commit.
+  it("look the tag up in a form that works for annotated tags", () => {
+    const job = release.get("release")!;
+    expect(job).toContain('/commits/refs/tags/${TAG}"');
+    expect(job).not.toContain("/commits/tags/");
+  });
+
+  // The SBOM action attaches to an existing release by default, from the job
+  // whose token may only read: a re-run over a release would fail there.
+  it("leave attaching files to the release job", () => {
+    expect(release.get("build")).toContain("upload-release-assets: false");
+  });
+
   it("write the signing identity the same way everywhere", () => {
     const quoted = /\^https:\/\/github\[\.\]com\/[^'"\s]+\$/g;
     const found = [
