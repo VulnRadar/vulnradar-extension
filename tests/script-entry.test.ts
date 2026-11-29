@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, symlinkSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
@@ -14,7 +14,11 @@ const dir = mkdtempSync(join(tmpdir(), "vr-entry-"));
 const linked = join(dir, "ci");
 // A junction on Windows, which needs no special rights; a symlink elsewhere.
 symlinkSync(resolve(__dirname, "../scripts/ci"), linked, "junction");
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => {
+  // The link goes first, on its own: what it points at is the real folder.
+  unlinkSync(linked);
+  rmSync(dir, { recursive: true, force: true });
+});
 
 describe("a CI script run through a symlinked path", () => {
   it.each([
