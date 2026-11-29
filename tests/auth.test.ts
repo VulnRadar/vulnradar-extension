@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { reset, storageData } from "./_polyfill-fake";
@@ -12,13 +14,13 @@ import type { AuthMe } from "../src/lib/types";
 
 /**
  * The stored key is deleted only when VulnRadar says the key itself is no
- * good, which it answers with 401. A 403 is about the account or the key's
- * rights: after a change of terms every request gets one until the owner
- * accepts them on the website, and deleting the key then would sign every
- * installed copy out.
+ * good, which it answers with 401. A 403 refuses a good key: after a change of
+ * terms every request gets one until the owner accepts them on the website,
+ * and deleting the key then would sign every installed copy out.
  */
 
 const ME = { email: "someone@example.com" } as unknown as AuthMe;
+const STORED = { apiKey: API_KEY, me: ME };
 
 function answer(status: number, body: unknown): void {
   vi.stubGlobal(
@@ -35,30 +37,88 @@ function answer(status: number, body: unknown): void {
 
 beforeEach(() => {
   reset();
-  storageData.auth = { apiKey: API_KEY, me: ME };
+  storageData.auth = STORED;
 });
 afterEach(() => vi.unstubAllGlobals());
 
 describe("checking the stored key", () => {
   it.each([
-    ["new terms to accept", "TERMS_ACCEPTANCE_REQUIRED"],
-    ["a missing scope", "SCOPE_MISSING"],
-    ["any other refusal", "FORBIDDEN"],
-  ])("keeps it, and who it belongs to, on 403 for %s", async (_, code) => {
-    answer(403, { error: "Refused", code });
-    expect(await refreshMe()).toEqual({ me: ME, connectionFailed: false });
-    expect(storageData.auth).toEqual({ apiKey: API_KEY, me: ME });
+    [
+      "as the live server words it",
+      {
+        error:
+          "Please accept the updated Terms of Service before using the API.",
+        status: 403,
+      },
+    ],
+    [
+      "as the next server codes it",
+      { error: "Refused", code: "TERMS_ACCEPTANCE_REQUIRED" },
+    ],
+  ])("keeps it and asks for the new terms, %s", async (_, body) => {
+    answer(403, body);
+    expect(await refreshMe()).toEqual({
+      me: ME,
+      connectionFailed: false,
+      termsRequired: true,
+    });
+    expect(storageData.auth).toEqual(STORED);
   });
+
+  it.each([
+    ["a missing scope", { error: "Refused", code: "SCOPE_MISSING" }],
+    ["any other refusal", { error: "Refused" }],
+    ["a page that is not from VulnRadar", "<html>blocked</html>"],
+  ])(
+    "keeps it, and does not call itself connected, on 403 for %s",
+    async (_, body) => {
+      answer(403, body);
+      expect(await refreshMe()).toEqual({
+        me: null,
+        connectionFailed: true,
+        termsRequired: false,
+      });
+      expect(storageData.auth).toEqual(STORED);
+    },
+  );
 
   it("deletes it on 401, when the key is unknown or revoked", async () => {
     answer(401, { error: "Invalid or revoked API key." });
-    expect(await refreshMe()).toEqual({ me: null, connectionFailed: false });
+    expect(await refreshMe()).toEqual({
+      me: null,
+      connectionFailed: false,
+      termsRequired: false,
+    });
     expect(storageData.auth).toBeUndefined();
   });
 
   it("keeps it when VulnRadar cannot answer", async () => {
     answer(503, { error: "Unavailable" });
-    expect(await refreshMe()).toEqual({ me: null, connectionFailed: true });
-    expect(storageData.auth).toBeDefined();
+    expect(await refreshMe()).toEqual({
+      me: null,
+      connectionFailed: true,
+      termsRequired: false,
+    });
+    expect(storageData.auth).toEqual(STORED);
   });
+});
+
+// The pages are not rendered here (they need a document), so the prompt is
+// held in place by its source.
+describe("the prompt to accept new terms", () => {
+  const source = (path: string) =>
+    readFileSync(resolve(__dirname, "../src", path), "utf8");
+
+  it("links to the website, where the terms are accepted", () => {
+    expect(source("popup/components/terms-notice.ts")).toContain(
+      "${VULNRADAR.apiHost}/dashboard",
+    );
+  });
+
+  it.each([["popup/popup.ts"], ["options/options.ts"]])(
+    "is shown by %s",
+    (page) => {
+      expect(source(page)).toContain("TermsNotice()");
+    },
+  );
 });

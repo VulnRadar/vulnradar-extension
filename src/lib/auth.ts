@@ -6,7 +6,7 @@
 // and to fetch the user/plan/role. Stores the result in storage.auth.
 
 import { VULNRADAR } from "./constants";
-import { api, isAuthRejection, VulnRadarApiError } from "./api";
+import { api, isAuthRejection, isTermsRefusal } from "./api";
 import { get, set, remove } from "./storage";
 import type { AuthMe } from "./types";
 
@@ -38,6 +38,8 @@ export interface RefreshMeResult {
    *  "Failed to connect" instead of "Not connected" - the key is
    *  presumably fine, VulnRadar's API just didn't answer. */
   readonly connectionFailed: boolean;
+  /** True when the key is good but refused until new terms are accepted. */
+  readonly termsRequired: boolean;
 }
 
 /**
@@ -47,29 +49,29 @@ export interface RefreshMeResult {
  *   - Key rejected as invalid (401): clears storage and returns
  *     { me: null, connectionFailed: false } - also "not connected",
  *     the user needs to paste a working key.
- *   - Refused (403), for example until new terms are accepted: storage is
- *     left alone and the last known account is returned. The next request the
- *     user makes shows the server's reason.
- *   - Any other failure (network error, timeout, 5xx): storage is left
- *     alone and this returns { me: null, connectionFailed: true } - the
+ *   - Refused until new terms are accepted (403): storage is left alone, and
+ *     the last known account is returned with termsRequired.
+ *   - Any other failure (network error, timeout, 5xx, another refusal):
+ *     storage is left alone and this returns { me: null, connectionFailed: true } - the
  *     key is likely fine, the API just didn't respond.
  * Used at extension startup to detect stale keys.
  */
 export async function refreshMe(): Promise<RefreshMeResult> {
   const auth = await get("auth");
-  if (!auth) return { me: null, connectionFailed: false };
+  const none = { connectionFailed: false, termsRequired: false };
+  if (!auth) return { ...none, me: null };
   try {
     const result = await api.me(auth.apiKey);
     await set("auth", { apiKey: auth.apiKey, me: result.body });
-    return { me: result.body, connectionFailed: false };
+    return { ...none, me: result.body };
   } catch (err) {
     if (isAuthRejection(err)) {
       await clear();
-      return { me: null, connectionFailed: false };
+      return { ...none, me: null };
     }
-    if (err instanceof VulnRadarApiError && err.status === 403) {
-      return { me: auth.me, connectionFailed: false };
+    if (isTermsRefusal(err)) {
+      return { ...none, me: auth.me, termsRequired: true };
     }
-    return { me: null, connectionFailed: true };
+    return { ...none, me: null, connectionFailed: true };
   }
 }

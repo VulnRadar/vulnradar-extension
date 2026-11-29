@@ -32,6 +32,7 @@ import { applyTheme, watchSystemTheme } from "../lib/theme";
 import { CATEGORIES } from "../lib/categories";
 import { planLabel } from "../lib/plans";
 import { VULNRADAR } from "../lib/constants";
+import { TermsNotice } from "../popup/components/terms-notice";
 import { api } from "../lib/api";
 import {
   DEFAULT_SETTINGS,
@@ -79,6 +80,8 @@ let showApiKey = false;
 // auth.ts's RefreshMeResult). Kept separate from `currentAuth` so the
 // last-known-good identity still displays while flagging the outage.
 let authConnectionFailed = false;
+// True while the saved key is refused until new terms are accepted.
+let authTermsRequired = false;
 let testStatus:
   | { kind: "idle" }
   | { kind: "loading" }
@@ -124,6 +127,7 @@ async function testConnection(key: string) {
     const me = await pasteKey(key);
     currentAuth = { apiKey: key, me };
     authConnectionFailed = false;
+    authTermsRequired = false;
     testStatus = { kind: "ok", me };
     showToast("Connected");
   } catch (err) {
@@ -552,6 +556,8 @@ function SectionAuth(): TemplateResult {
         </div>
       </div>
     `;
+  } else if (me && authTermsRequired) {
+    banner = TermsNotice();
   } else if (me && authConnectionFailed) {
     banner = html`
       <div class="status-banner error" role="alert">
@@ -1642,6 +1648,7 @@ async function init() {
   // connection if VulnRadar's API is simply unreachable right now.
   if (currentAuth) {
     const result = await refreshMe();
+    authTermsRequired = result.termsRequired;
     if (result.me) {
       currentAuth = { apiKey: currentAuth.apiKey, me: result.me };
       authConnectionFailed = false;

@@ -56,6 +56,19 @@ export function isAuthRejection(err: unknown): boolean {
   return err instanceof VulnRadarApiError && err.status === 401;
 }
 
+/**
+ * True for the refusal a good key gets until its owner accepts new Terms of
+ * Service. Newer servers name it with a code; older ones only say it.
+ */
+export function isTermsRefusal(err: unknown): boolean {
+  return (
+    err instanceof VulnRadarApiError &&
+    err.status === 403 &&
+    (err.body.code === "TERMS_ACCEPTANCE_REQUIRED" ||
+      /accept\b.*\bterms of service/i.test(err.body.error ?? ""))
+  );
+}
+
 /** For an error response with no message of its own, e.g. a proxy's 502 page. */
 export function apiErrorFallback(status: number): string {
   return status >= 500
