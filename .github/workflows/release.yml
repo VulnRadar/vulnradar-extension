@@ -214,6 +214,7 @@ jobs:
           format: cyclonedx-json
           output-file: ${{ runner.temp }}/release-artifacts/vulnradar-extension-v${{ needs.gate.outputs.version }}.sbom.cdx.json
           upload-artifact: false
+          upload-release-assets: false
 
       - name: Record the hashes of the built files
         # security: a job output cannot be changed by a later job, an uploaded

@@ -175,6 +175,12 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
     expect(job).not.toContain("/commits/tags/");
   });
 
+  // The SBOM action attaches to an existing release by default, from the job
+  // whose token may only read: a re-run over a release would fail there.
+  it("leave attaching files to the release job", () => {
+    expect(release.get("build")).toContain("upload-release-assets: false");
+  });
+
   it("write the signing identity the same way everywhere", () => {
     const quoted = /\^https:\/\/github\[\.\]com\/[^'"\s]+\$/g;
     const found = [
