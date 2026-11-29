@@ -6,7 +6,7 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 
 ### Changed
 
-- Auto-scan skips search engines, so what you search for is not sent.
+- Auto-scan skips the sites of the major search engines, every page on their domains included, so it no longer sends searches made there. A scan you start yourself still sends the address as it is.
 - Firefox now declares everything the extension sends: besides browsing activity, your API key (authentication information) and the address of a link you scan from the right-click menu (website content). Firefox asks you to accept this when it updates.
 
 ### Publishing
