@@ -2,7 +2,7 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.2.3] - Unreleased
+## [0.2.3] - 2026-11-29
 
 Includes the changes made as 0.2.2, which was not released.
 
@@ -27,6 +27,11 @@ Includes the changes made as 0.2.2, which was not released.
 - A refusal that is not about the key, such as new terms waiting to be accepted, no longer deletes the saved API key. The popup and Options ask you to accept the new terms, with a link.
 - A scan offered on the page card stays usable for a day.
 - Cached results for pages with `@` in the path are no longer deleted, and a new profile records its storage version.
+
+### Publishing
+
+- Upload the Chrome and Firefox packages to the stores by hand, and give Firefox the source package.
+- To roll back, release the earlier code again under a higher version number.
 
 ## [0.2.1] - 2026-09-07
 
