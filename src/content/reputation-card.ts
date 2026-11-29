@@ -645,9 +645,9 @@ ${SEVERITY_CHIP_VARS}
        reads as a deliberate object on a white page, a dark page or a
        photograph, instead of a faint 1.36:1 rectangle. */
     border: 1px solid var(--vr-input);
-    border-radius: 12px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
-    font: 13px/1.5 var(--vr-font);
+    border-radius: var(--vr-radius-lg);
+    box-shadow: var(--vr-shadow-overlay);
+    font: var(--vr-text-md)/1.5 var(--vr-font);
     z-index: 2147483647;
     overflow: hidden;
     animation: vr-slide-in 200ms ease-out;
@@ -668,13 +668,6 @@ ${SEVERITY_CHIP_VARS}
     bottom: 16px;
     left: 16px;
     right: auto;
-  }
-  @media (prefers-color-scheme: dark) {
-    /* Only the elevation survives here: a floating overlay needs a heavier
-       shadow on a dark page. Every colour comes from the shared tokens. */
-    .card {
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
-    }
   }
   @keyframes vr-slide-in {
     from { opacity: 0; transform: translateY(-6px); }
@@ -719,36 +712,36 @@ ${SEVERITY_CHIP_VARS}
     background: none;
     border: none;
     position: absolute;
-    top: 7px;
+    top: 9px;
     right: 8px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 24px;
-    min-height: 24px;
+    min-width: 28px;
+    min-height: 28px;
     color: var(--vr-text-muted);
-    font-size: 17px;
+    font-size: 18px;
     line-height: 1;
     cursor: pointer;
     padding: 0;
     border-radius: var(--vr-radius-sm);
     transition:
-      color 0.12s ease,
-      background 0.12s ease;
+    color 0.12s ease,
+    background 0.12s ease;
   }
   .dismiss-btn:hover { color: var(--vr-text); background: var(--vr-muted-bg); }
   .score-block {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 20px 16px 0;
+    padding: 18px 44px 0 16px;
   }
   .score-ring {
     flex-shrink: 0;
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: conic-gradient(var(--ring-color) var(--ring-pct, 0%), var(--vr-muted-bg) 0);
+    background: conic-gradient(var(--ring-color) var(--ring-pct, 0%), var(--vr-border) 0);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -768,16 +761,17 @@ ${SEVERITY_CHIP_VARS}
     line-height: 1;
   }
   .eyebrow {
-    font-size: 10px;
+    font-size: var(--vr-text-xs);
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--vr-text-muted);
   }
   .verdict {
-    margin-top: 3px;
-    font-size: 14px;
-    font-weight: 600;
+    margin-top: 2px;
+    font-size: var(--vr-text-lg);
+    font-weight: 700;
+    line-height: 1.35;
   }
   .chip-row {
     display: flex;
@@ -797,9 +791,12 @@ ${SEVERITY_CHIP_VARS}
     background: color-mix(in srgb, var(--vr-sev) 15%, transparent);
     border: 1px solid color-mix(in srgb, var(--vr-sev) 40%, transparent);
     border-radius: var(--vr-radius-sm);
-    padding: 3px 8px;
-    font-size: 11px;
-    font-weight: 600;
+    padding: 2px 8px;
+    font-size: var(--vr-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
     color: var(--vr-sev-text);
   }
   /* The graded tint, copied from the popup, which copied it from the app's
@@ -814,32 +811,32 @@ ${SEVERITY_CHIP_VARS}
   .dot {
     width: 6px;
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--vr-radius-pill);
     background: var(--vr-sev);
     flex-shrink: 0;
   }
   .no-findings {
     margin: 12px 16px 0;
-    font-size: 12px;
+    font-size: var(--vr-text-sm);
     color: var(--vr-text-muted);
   }
   .meta-row {
     padding: 10px 16px 0;
-    font-size: 11.5px;
+    font-size: var(--vr-text-xs);
     color: var(--vr-text-muted);
   }
   .scanning-row {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 20px 16px;
+    padding: 18px 44px 20px 16px;
   }
   .spinner-ring {
     flex-shrink: 0;
     width: 30px;
     height: 30px;
     border-radius: 50%;
-    border: 3px solid var(--vr-muted-bg);
+    border: 3px solid var(--vr-border);
     /* The moving arc has to be visible against its own track for the spinner
        to read as spinning: the brand fill is 2.2:1 there on the light theme. */
     border-top-color: var(--vr-primary-text);
@@ -850,21 +847,26 @@ ${SEVERITY_CHIP_VARS}
   }
   .scanning-row .title {
     margin-top: 2px;
-    font-size: 14px;
+    font-size: var(--vr-text-lg);
     font-weight: 600;
     color: var(--vr-text);
+    overflow-wrap: anywhere;
   }
-  .prompt-row { padding: 14px 16px 0; }
+  .prompt-row { padding: 16px 16px 0; }
+  .prompt-row .eyebrow,
+  .prompt-row .title { padding-right: 28px; }
   .prompt-row .title {
-    margin-top: 3px;
-    font-size: 14px;
+    margin-top: 4px;
+    font-size: var(--vr-text-lg);
     font-weight: 600;
+    line-height: 1.35;
     color: var(--vr-text);
   }
   .prompt-row .sub {
-    margin-top: 3px;
-    font-size: 12px;
+    margin-top: 4px;
+    font-size: var(--vr-text-sm);
     color: var(--vr-text-muted);
+    overflow-wrap: anywhere;
   }
   .btn-primary {
     appearance: none;
@@ -874,11 +876,11 @@ ${SEVERITY_CHIP_VARS}
     background: var(--vr-primary);
     color: var(--vr-primary-fg);
     border: none;
-    border-radius: var(--vr-radius);
-    padding: 9px 12px;
+    border-radius: var(--vr-radius-sm);
+    padding: 8px 12px;
     font: inherit;
-    font-weight: 700;
-    font-size: 12.5px;
+    font-weight: 600;
+    font-size: var(--vr-text-md);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -890,7 +892,7 @@ ${SEVERITY_CHIP_VARS}
   .signed-in-link {
     display: block;
     margin: 8px 16px 0;
-    font-size: 11.5px;
+    font-size: var(--vr-text-xs);
     color: var(--vr-text-muted);
     text-align: center;
     text-decoration: none;
@@ -910,27 +912,32 @@ ${SEVERITY_CHIP_VARS}
   .card > .btn-primary:last-child {
     margin-bottom: 16px;
   }
-  /* Three related quick actions, so they sit together as one row. Spread edge
-     to edge across 328px by space-between they read as three unrelated links
-     that happen to share a line. */
+  /* Three related quick actions, so they sit together as one footer row, set
+     off from the result by its own surface. Spread edge to edge by
+     space-between they read as three unrelated links. */
   .mute-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
-    margin: 12px 16px 0;
-    padding: 10px 0 14px;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 8px;
     border-top: 1px solid var(--vr-border);
+    background: var(--vr-muted-bg);
   }
   .text-btn {
     appearance: none;
     background: none;
     border: none;
+    min-height: 28px;
     color: var(--vr-text-muted);
     font: inherit;
-    font-size: 11.5px;
+    font-size: var(--vr-text-sm);
     cursor: pointer;
-    padding: 0;
-    transition: color 0.12s ease;
+    padding: 0 8px;
+    border-radius: var(--vr-radius-sm);
+    transition:
+    color 0.12s ease,
+    background 0.12s ease;
   }
-  .text-btn:hover { color: var(--vr-text); text-decoration: underline; }
+  .text-btn:hover { color: var(--vr-text); background: var(--vr-card); }
 `;

@@ -36,6 +36,12 @@ body {
    tab" footer button). A toolbar popup is size-locked by the browser; a tab is
    not, so drop the width clamp and center a roomier column that can grow with
    the window. */
+/* html carries the popup's 480px clamp too, which pinned the tab view's
+   column to the left edge of the window. */
+:root[data-fulltab] {
+  max-width: none;
+}
+
 :root[data-fulltab] body {
   max-width: none;
   min-height: 100vh;
@@ -156,58 +162,50 @@ select:focus-visible,
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 8px 8px 8px 12px;
   border: 1px solid var(--vr-border);
-  border-radius: var(--vr-radius-pill);
-  font-size: 12px;
+  border-radius: var(--vr-radius-lg);
+  font-size: var(--vr-text-sm);
   color: var(--vr-text-muted);
   background: var(--vr-card);
 }
 
 /* Connected is the resting state: it has nothing to act on and repeats on
-   every open, so it recedes to a plain identity line instead of a bordered
-   card at the top of the popup. The edge used to be --vr-success, which spends
-   this product's "safe" colour on "you are signed in" - it competed with the
-   scan button under it, and on a surface whose entire job is a verdict, green
-   has to mean the verdict. The small dot below keeps the state signal.
-   Disconnected keeps the card, because that one carries a button and is the
-   reason the popup cannot do its job. */
+   every open, so it is a header line with a rule under it, not a card. No
+   green here: on a surface whose job is a verdict, green has to mean the
+   verdict. Disconnected keeps the card, because that one carries a button and
+   is the reason the popup cannot do its job. */
 .pill.connected {
-  padding: 2px 2px 0;
-  border-color: transparent;
+  padding: 0 2px 10px;
+  border-color: transparent transparent var(--vr-border);
+  border-radius: 0;
   background: none;
   color: var(--vr-text);
 }
 
-.pill .dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--vr-info);
-}
-
-.pill.connected .dot {
-  background: var(--vr-success);
-}
-
-.pill.disconnected .dot {
-  background: var(--vr-danger);
+.pill.disconnected {
+  border-left: 3px solid var(--vr-danger);
 }
 
 .pill .label {
   flex: 1;
-  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--vr-text-md);
+  font-weight: 600;
 }
 
 /* The brand blue is a FILL, and the popup gets exactly one filled-blue thing:
-   the scan button. Three of them (this, the URL bar's Copy, and the button
-   itself) meant the one control that matters had no more weight than the two
-   that do not. A 12% tint with --vr-primary-text on it is the same idiom the
+   the scan button, so that the one control that matters outweighs the rest.
+   A 12% tint with --vr-primary-text on it is the same idiom the
    options nav already uses for its active item, measured at 5.27:1 on the card
    and 4.71:1 on the page. */
 .pill .plan {
-  font-size: 10px;
-  padding: 2px 8px;
+  flex-shrink: 0;
+  font-size: var(--vr-text-xs);
+  padding: 1px 8px;
   border-radius: var(--vr-radius-pill);
   background: color-mix(in srgb, var(--vr-primary) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--vr-primary) 32%, transparent);
@@ -223,12 +221,12 @@ select:focus-visible,
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 6px 6px 6px 10px;
   border: 1px solid var(--vr-border);
-  border-radius: var(--vr-radius-sm);
-  background: var(--vr-card);
+  border-radius: var(--vr-radius);
+  background: var(--vr-bg);
   font-family: var(--vr-mono);
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   color: var(--vr-text);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -252,12 +250,11 @@ select:focus-visible,
      small and tempts controls smaller than a finger or an imprecise pointer
      can reliably hit, so every button in it carries a 24px floor. */
   min-height: 24px;
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   padding: 2px 8px;
   border-radius: var(--vr-radius-sm);
-  /* Was a filled brand-blue button sitting directly above the filled brand-blue
-     Scan button, which made copying the URL look as important as scanning it.
-     Same quiet outline as .copy-report and .export-btn, so every secondary
+  /* A quiet outline, never a fill: copying the URL must not look as important
+     as scanning it. Same as .copy-report and .export-btn, so every secondary
      action in the popup now looks like the same kind of thing. */
   border: 1px solid var(--vr-input);
   background: none;
@@ -280,7 +277,11 @@ select:focus-visible,
 .scan-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--vr-border);
+  border-radius: var(--vr-radius-lg);
+  background: var(--vr-card);
 }
 
 /* --- Scan controls row: mode toggle + families chip --- */
@@ -293,31 +294,42 @@ select:focus-visible,
 
 .mode-toggle {
   display: flex;
+  gap: 2px;
+  padding: 2px;
   /* A control edge, so --vr-input rather than the container --vr-border: this
      is what tells you the pair of buttons is there (SC 1.4.11, 3:1). */
   border: 1px solid var(--vr-input);
-  border-radius: var(--vr-radius-sm);
-  background: var(--vr-card);
-  overflow: hidden;
-  font-size: 12px;
+  border-radius: var(--vr-radius);
+  background: var(--vr-bg);
+  font-size: var(--vr-text-sm);
 }
 
 .mode-toggle button {
   min-height: 24px;
-  padding: 6px 12px;
-  font-weight: 500;
+  padding: 3px 14px;
+  border-radius: var(--vr-radius-sm);
+  font-weight: 600;
   color: var(--vr-text-muted);
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
-/* Inset, because the group clips to its own rounded corners: an outset ring on
-   the inner button would be cropped by `overflow: hidden` above. */
+/* Inset, so the ring stays inside the group instead of crossing its edge. */
 .mode-toggle button:focus-visible {
-  outline-offset: -3px;
+  outline-offset: -2px;
+}
+
+.mode-toggle button:hover:not(:disabled):not(.active) {
+  color: var(--vr-text);
 }
 
 .mode-toggle button.active {
-  background: var(--vr-primary);
-  color: var(--vr-primary-fg);
+  /* Tint, brand text and a 3:1 edge rather than a fill, which stays reserved
+     for the primary action. */
+  background: color-mix(in srgb, var(--vr-primary) 12%, transparent);
+  box-shadow: inset 0 0 0 1px var(--vr-primary-text);
+  color: var(--vr-primary-text);
 }
 
 /* A read-out, not a control: it was drawn as a bordered chip on a card
@@ -325,10 +337,11 @@ select:focus-visible,
    row read as three controls of which one does nothing when clicked. Plain
    text lets the toggle own the row. */
 .families-chip {
-  font-size: 11px;
-  padding: 6px 2px;
+  font-size: var(--vr-text-xs);
+  padding: 4px 2px;
   color: var(--vr-text-muted);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   margin-left: auto;
 }
@@ -399,19 +412,22 @@ select:focus-visible,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   padding: 24px 16px;
   text-align: center;
+  border: 1px dashed var(--vr-border);
+  border-radius: var(--vr-radius-lg);
+  background: var(--vr-card);
 }
 
 .empty-url-text {
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   color: var(--vr-text-muted);
   font-weight: 500;
 }
 
 .empty-url-sub {
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   /* No opacity here. --vr-text-muted is chosen to clear 4.5:1 on this surface
      and fading it to 0.7 dropped it to 3.09:1 on the light theme, which is the
      whole point of having a measured token. */
@@ -459,36 +475,55 @@ select:focus-visible,
    severityHex(), which is the solid ramp (the dark theme's) whatever theme is
    showing: on the light card that put the 11px risk word between 1.76:1 and
    3.35:1 and the 32px score under the 3:1 large-text bar on three of its five
-   rungs. Measured now: 5.21:1 to 7.61:1 light, 5.34:1 to 9.22:1 dark. */
+   rungs. The pairs are asserted in tests/contrast.test.ts. */
 .result {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   padding: 12px;
   border: 1px solid var(--vr-border);
   border-left: 3px solid var(--vr-sev, var(--vr-border));
-  border-radius: var(--vr-radius);
+  border-radius: var(--vr-radius-lg);
   background: var(--vr-card);
+  /* Clips the full-width footer to the corners without making a scroll box. */
+  overflow: clip;
   animation: vr-rise 180ms ease-out;
 }
 
+/* The verdict on its own row beside Copy, the chips and timing under it at
+   full width, so five severity chips no longer stack in a narrow column. */
 .result-top {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: start;
   gap: 10px;
+}
+
+/* Copy follows the chips in the markup; place it beside the verdict. */
+.result-top .copy-report {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .result-score-wrap {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: var(--vr-radius);
+  /* 10% of the verdict's own hue; data-sev on .result supplies it. */
+  background: color-mix(
+    in srgb,
+    var(--vr-sev, var(--vr-info)) 10%,
+    transparent
+  );
 }
 
 .score-num {
   font-size: 32px;
   font-weight: 800;
   line-height: 1;
+  letter-spacing: -0.02em;
   color: var(--vr-sev-text, var(--vr-text));
   font-variant-numeric: tabular-nums;
 }
@@ -500,11 +535,9 @@ select:focus-visible,
 }
 
 /* A bare number does not say whether it is bad. The word beside it does, and
-   it was set at 11px, the same size as the timestamp and the export labels,
-   so the one piece of plain English in the panel carried no more weight than
-   its metadata. */
+   it takes the largest text size in the popup after the score itself. */
 .score-risk {
-  font-size: 13px;
+  font-size: var(--vr-text-lg);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -512,15 +545,15 @@ select:focus-visible,
 }
 
 .score-sub {
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
 }
 
 .result-info {
-  flex: 1;
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -537,12 +570,12 @@ select:focus-visible,
 }
 
 .result-timing {
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
 }
 
 .stale-chip {
-  font-size: 9px;
+  font-size: var(--vr-text-xs);
   padding: 1px 5px;
   border-radius: var(--vr-radius-sm);
   /* --vr-border as a FILL put muted text at 4.28:1 on the light theme.
@@ -557,7 +590,7 @@ select:focus-visible,
 
 .no-findings {
   text-align: center;
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   /* Muted, not green: "no findings from the checks that ran" is the absence
      of a result, and colouring it as success reads as a verified all-clear. */
   color: var(--vr-text-muted);
@@ -567,11 +600,14 @@ select:focus-visible,
 
 /* First-run and failed-history prompt. */
 .empty-state {
-  padding: 14px 12px;
-  font-size: 12px;
+  padding: 16px;
+  font-size: var(--vr-text-sm);
   line-height: 1.5;
   color: var(--vr-text-muted);
   text-align: center;
+  border: 1px dashed var(--vr-border);
+  border-radius: var(--vr-radius-lg);
+  background: var(--vr-card);
 }
 
 /* A branch that timed out was not checked. Warn-toned so it never reads as
@@ -583,7 +619,7 @@ select:focus-visible,
 
 .incomplete-note {
   margin-top: 4px;
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   line-height: 1.45;
   color: var(--vr-warning);
 }
@@ -592,7 +628,7 @@ select:focus-visible,
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   font-weight: 500;
 }
 
@@ -614,7 +650,7 @@ select:focus-visible,
      4.5:1 this text size needs. For six of the ten values the two are the same
      colour; tokens.json lists which four differ and why. */
   color: var(--vr-sev-text);
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -637,7 +673,7 @@ select:focus-visible,
   content: "";
   width: 6px;
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--vr-radius-pill);
   background: var(--vr-sev);
   flex: none;
 }
@@ -676,7 +712,7 @@ select:focus-visible,
    which is how they had drifted to different paddings. Declared after every
    .badge rule so it wins on font-size and padding at equal specificity. */
 .badge-sm {
-  font-size: 9px;
+  font-size: var(--vr-text-xs);
   padding: 1px 6px;
   flex-shrink: 0;
 }
@@ -685,7 +721,7 @@ select:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: 280px;
+  max-height: 320px;
   overflow-y: auto;
 }
 
@@ -697,36 +733,36 @@ select:focus-visible,
   padding: 8px 10px;
   border: 1px solid var(--vr-border);
   border-left: 3px solid var(--vr-sev, var(--vr-border));
-  border-radius: var(--vr-radius-sm);
-  font-size: 12px;
+  border-radius: var(--vr-radius);
+  font-size: var(--vr-text-sm);
   background: var(--vr-bg);
 }
 
 .finding-header {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-bottom: 3px;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 2px;
 }
 
 .finding-title {
   font-weight: 600;
-  font-size: 12px;
-  line-height: 1.3;
+  font-size: var(--vr-text-md);
+  line-height: 18px;
   flex: 1;
   min-width: 0;
 }
 
 .finding-desc {
   color: var(--vr-text-muted);
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: var(--vr-text-sm);
+  line-height: 1.45;
   margin-top: 2px;
 }
 
 .findings-more {
   text-align: center;
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
   padding: 4px 0;
 }
@@ -735,6 +771,7 @@ select:focus-visible,
 
 .finding-header-clickable {
   cursor: pointer;
+  min-height: 24px;
 }
 
 .finding-header-clickable:focus-visible {
@@ -743,9 +780,17 @@ select:focus-visible,
   border-radius: var(--vr-radius-sm);
 }
 
+/* Only the three neutral edges: the left one is the severity rail. */
+.finding:has(> .finding-header-clickable:hover) {
+  border-top-color: var(--vr-input);
+  border-right-color: var(--vr-input);
+  border-bottom-color: var(--vr-input);
+}
+
 .finding-chevron {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: var(--vr-text-md);
+  line-height: 18px;
   color: var(--vr-text-muted);
   transition: transform 0.15s ease;
 }
@@ -770,7 +815,7 @@ select:focus-visible,
 }
 
 .fd-label {
-  font-size: 9px;
+  font-size: var(--vr-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -778,7 +823,7 @@ select:focus-visible,
 }
 
 .fd-text {
-  font-size: 11px;
+  font-size: var(--vr-text-sm);
   line-height: 1.45;
 }
 
@@ -789,7 +834,7 @@ select:focus-visible,
   border: 1px solid var(--vr-border);
   border-radius: var(--vr-radius-sm);
   font-family: var(--vr-mono);
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   line-height: 1.4;
   white-space: pre-wrap;
   word-break: break-all;
@@ -803,7 +848,7 @@ select:focus-visible,
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 11px;
+  font-size: var(--vr-text-sm);
   line-height: 1.45;
 }
 
@@ -814,7 +859,7 @@ select:focus-visible,
 }
 
 .fd-refs a {
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   font-family: var(--vr-mono);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -832,7 +877,7 @@ select:focus-visible,
 }
 
 .export-label {
-  font-size: 9px;
+  font-size: var(--vr-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -847,13 +892,13 @@ select:focus-visible,
 }
 
 .export-btn {
-  min-height: 24px;
+  min-height: 26px;
   padding: 3px 10px;
   border: 1px solid var(--vr-input);
   border-radius: var(--vr-radius-sm);
   background: var(--vr-bg);
   color: var(--vr-text-muted);
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   font-weight: 600;
 }
 
@@ -869,7 +914,7 @@ select:focus-visible,
 
 .export-error {
   margin-top: 6px;
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-danger);
 }
 
@@ -877,14 +922,21 @@ select:focus-visible,
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11px;
+  margin: 0 -12px -12px;
+  padding: 8px 12px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
-  padding-top: 8px;
+  background: var(--vr-muted-bg);
   border-top: 1px solid var(--vr-border);
 }
 
 .result-footer a {
-  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  font-size: var(--vr-text-sm);
+  font-weight: 600;
 }
 
 /* --- History --- */
@@ -892,17 +944,23 @@ select:focus-visible,
 .history {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-height: 200px;
+  max-height: 212px;
   overflow-y: auto;
+  border: 1px solid var(--vr-border);
+  border-radius: var(--vr-radius-lg);
+  background: var(--vr-card);
 }
 
 .history-item {
   display: flex;
   align-items: center;
   gap: 4px;
-  border-radius: var(--vr-radius-sm);
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
+  transition: background 0.12s ease;
+}
+
+.history-item + .history-item {
+  border-top: 1px solid var(--vr-border);
 }
 
 .history-item:hover {
@@ -918,9 +976,15 @@ select:focus-visible,
   gap: 8px;
   flex: 1;
   min-width: 0;
-  padding: 6px 4px 6px 10px;
+  padding: 8px 4px 8px 10px;
   border-radius: var(--vr-radius-sm);
   cursor: pointer;
+}
+
+/* One column of counts, so the addresses start on a common edge. */
+.history-main .badge {
+  min-width: 36px;
+  justify-content: center;
 }
 
 .history-main:focus-visible {
@@ -943,7 +1007,7 @@ select:focus-visible,
   border-radius: var(--vr-radius-sm);
   background: none;
   color: var(--vr-text-muted);
-  font-size: 13px;
+  font-size: var(--vr-text-lg);
   line-height: 1;
 }
 
@@ -964,7 +1028,7 @@ select:focus-visible,
 /* Findings delta vs the previous scan of the same URL. */
 .trend {
   flex-shrink: 0;
-  font-size: 9px;
+  font-size: var(--vr-text-xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -980,7 +1044,7 @@ select:focus-visible,
 .history-item .url {
   flex: 1;
   font-family: var(--vr-mono);
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -988,7 +1052,7 @@ select:focus-visible,
 }
 
 .history-item .when {
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
 }
 
@@ -1011,8 +1075,9 @@ select:focus-visible,
    The margin reset keeps them looking exactly as the <div>s did. */
 .section-title {
   margin: 0;
-  font-size: 11px;
-  font-weight: 600;
+  padding: 0 2px;
+  font-size: var(--vr-text-xs);
+  font-weight: 700;
   color: var(--vr-text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1026,7 +1091,7 @@ select:focus-visible,
   padding: 2px 8px;
   border: 1px solid var(--vr-input);
   border-radius: var(--vr-radius-sm);
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-primary-text);
   font-weight: 600;
   transition: border-color 0.12s ease;
@@ -1041,12 +1106,10 @@ select:focus-visible,
 .rate-limit {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 8px 12px;
-  border: 1px solid var(--vr-border);
-  border-radius: var(--vr-radius);
-  background: var(--vr-card);
-  font-size: 11px;
+  gap: 5px;
+  padding: 0 2px;
+  font-size: var(--vr-text-xs);
+  font-variant-numeric: tabular-nums;
 }
 
 .rate-limit-row {
@@ -1061,9 +1124,9 @@ select:focus-visible,
 }
 
 .rate-bar-track {
-  height: 3px;
+  height: 4px;
   background: var(--vr-border);
-  border-radius: 999px;
+  border-radius: var(--vr-radius-pill);
   overflow: hidden;
 }
 
@@ -1074,7 +1137,7 @@ select:focus-visible,
 .rate-bar-fill {
   height: 100%;
   background: var(--vr-primary-text);
-  border-radius: 999px;
+  border-radius: var(--vr-radius-pill);
   transition: width 0.3s ease;
 }
 
@@ -1087,13 +1150,10 @@ select:focus-visible,
 }
 
 .rate-limit-unlimited {
-  display: flex;
+  flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 6px;
-  padding: 7px 12px;
-  border: 1px solid var(--vr-border);
-  border-radius: var(--vr-radius);
-  background: var(--vr-card);
 }
 
 .rate-unlimited-icon {
@@ -1104,7 +1164,7 @@ select:focus-visible,
 }
 
 .rate-unlimited-label {
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   font-weight: 600;
   color: var(--vr-primary-text);
 }
@@ -1114,7 +1174,7 @@ select:focus-visible,
 .copy-report {
   flex-shrink: 0;
   min-height: 24px;
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   padding: 4px 8px;
   border: 1px solid var(--vr-input);
   border-radius: var(--vr-radius-sm);
@@ -1136,7 +1196,7 @@ select:focus-visible,
   text-align: center;
   padding: 32px 16px;
   color: var(--vr-text-muted);
-  font-size: 13px;
+  font-size: var(--vr-text-md);
 }
 
 .empty .icon {
@@ -1149,18 +1209,22 @@ select:focus-visible,
 
 .popup-footer {
   display: flex;
+  /* Actions above the version line: three buttons and a two-part version did
+     not fit one 360px row, and every label broke onto two lines. */
+  flex-direction: column-reverse;
   align-items: center;
-  justify-content: space-between;
-  padding: 6px 2px 2px;
+  gap: 4px;
+  padding-top: 8px;
   border-top: 1px solid var(--vr-border);
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
   margin-top: auto;
 }
 
 .footer-actions {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 4px;
 }
 
@@ -1168,11 +1232,12 @@ select:focus-visible,
    so they are muted at rest and only take the brand colour on hover. In blue
    they read as a row of three links competing with the scan button above. */
 .footer-settings {
-  min-height: 24px;
-  font-size: 11px;
+  min-height: 28px;
+  font-size: var(--vr-text-sm);
+  white-space: nowrap;
   color: var(--vr-text-muted);
   font-weight: 500;
-  padding: 2px 8px;
+  padding: 2px 10px;
   border-radius: var(--vr-radius-sm);
   border: 1px solid transparent;
   transition:
@@ -1194,23 +1259,28 @@ select:focus-visible,
 
 [data-compact] .pill {
   padding: 5px 10px;
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
 }
 
 /* [data-compact] .pill and .pill.connected are the same specificity, so
    without this the compact rule above would put the card padding back on a
    pill that no longer has a card. */
 [data-compact] .pill.connected {
-  padding: 0 2px;
+  padding: 0 2px 6px;
 }
 
 [data-compact] .url-pill {
-  padding: 7px 10px;
+  padding: 3px 3px 3px 8px;
+}
+
+[data-compact] .scan-section {
+  padding: 8px;
+  gap: 8px;
 }
 
 [data-compact] .scan-button-full {
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: var(--vr-text-md);
 }
 
 [data-compact] .result {
@@ -1218,12 +1288,26 @@ select:focus-visible,
   gap: 6px;
 }
 
+[data-compact] .result-score-wrap {
+  padding: 4px 8px;
+}
+
+[data-compact] .result-footer {
+  margin: 0 -8px -8px;
+  padding: 4px 8px;
+}
+
+[data-compact] .history-main {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 [data-compact] .score-num {
-  font-size: 24px;
+  font-size: 26px;
 }
 
 [data-compact] .score-risk {
-  font-size: 12px;
+  font-size: var(--vr-text-md);
 }
 
 [data-compact] .result-top {
@@ -1235,11 +1319,7 @@ select:focus-visible,
 }
 
 [data-compact] .findings {
-  max-height: 200px;
-}
-
-[data-compact] .rate-limit {
-  padding: 6px 10px;
+  max-height: 220px;
 }
 
 [data-compact] .empty-url-state {
@@ -1258,7 +1338,7 @@ select:focus-visible,
   border-radius: var(--vr-radius);
   background: color-mix(in srgb, var(--vr-danger) 8%, transparent);
   color: var(--vr-danger);
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1271,7 +1351,7 @@ select:focus-visible,
   border-radius: var(--vr-radius);
   background: color-mix(in srgb, var(--vr-info) 8%, transparent);
   color: var(--vr-info);
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1293,7 +1373,7 @@ select:focus-visible,
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   line-height: 1.4;
   color: var(--vr-text);
 }
@@ -1308,10 +1388,11 @@ select:focus-visible,
 .target-warning-proceed,
 .target-warning-dismiss {
   font: inherit;
-  font-size: 12px;
-  min-height: 24px;
-  padding: 4px 10px;
-  border-radius: var(--vr-radius);
+  font-size: var(--vr-text-sm);
+  font-weight: 600;
+  min-height: 28px;
+  padding: 4px 12px;
+  border-radius: var(--vr-radius-sm);
   cursor: pointer;
   border: 1px solid var(--vr-input);
   background: var(--vr-card);
@@ -1328,19 +1409,18 @@ select:focus-visible,
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 10px;
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--vr-warning) 35%, transparent);
   border-radius: var(--vr-radius);
   background: color-mix(in srgb, var(--vr-warning) 7%, transparent);
 }
 .result-redirect-title {
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   font-weight: 600;
   color: var(--vr-text);
 }
 .result-redirect-reason {
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   line-height: 1.4;
   color: var(--vr-text-muted);
   margin-top: 2px;

@@ -21,11 +21,12 @@ body {
 main#app {
   display: grid;
   grid-template-columns: 1fr;
+  align-content: start;
   min-height: 100vh;
-  max-width: 1200px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 20px;
-  gap: 20px;
+  padding: 16px;
+  gap: 16px;
 }
 
 @media (min-width: 768px) {
@@ -39,17 +40,17 @@ main#app {
 .sidebar {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
   align-self: start;
   position: sticky;
   top: 24px;
-  border-right: 1px solid transparent;
 }
 
 .sidebar-title {
-  font-size: 17px;
+  font-size: var(--vr-text-lg);
   font-weight: 700;
   margin: 0 0 2px;
+  padding: 0 12px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -57,10 +58,10 @@ main#app {
 }
 
 .sidebar-version {
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
-  margin-bottom: 16px;
-  padding-left: 2px;
+  margin-bottom: 14px;
+  padding: 0 12px;
 }
 
 /* A real <h2> now (SC 1.3.1). The margin reset keeps the visual identical to
@@ -69,10 +70,10 @@ main#app {
    this to 3.41:1 on the light theme. */
 .nav-group-label {
   margin: 0;
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
   color: var(--vr-text-muted);
   padding: 14px 12px 4px;
 }
@@ -83,9 +84,12 @@ main#app {
 
 .nav-item {
   position: relative;
-  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 12px;
   border-radius: var(--vr-radius-sm);
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   color: var(--vr-text-muted);
   text-decoration: none;
   cursor: pointer;
@@ -98,6 +102,7 @@ main#app {
 .nav-item:hover {
   background: var(--vr-card);
   color: var(--vr-text);
+  text-decoration: none;
 }
 
 .nav-item.active {
@@ -130,29 +135,73 @@ main#app {
 .content {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .sidebar-title,
+  .sidebar-version {
+    flex-basis: 100%;
+  }
+
+  .sidebar-version {
+    margin-bottom: 6px;
+  }
+
+  .nav-group-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .nav-item {
+    border: 1px solid var(--vr-border);
+  }
+
+  .nav-item.active::before {
+    display: none;
+  }
 }
 
 .section {
+  scroll-margin-top: 16px;
   background: var(--vr-card);
   border: 1px solid var(--vr-border);
-  border-radius: var(--vr-radius);
-  padding: 18px;
+  border-radius: var(--vr-radius-lg);
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 @media (min-width: 768px) {
   .section {
-    padding: 24px;
+    padding: 20px 24px;
   }
 }
 
+/* popup.css centres its own .section-header row; in this column that centred
+   every settings heading and description. */
 .section-header {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: flex-start;
+  gap: 4px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--vr-border);
 }
 
 /* <h2> and <h3> (SC 1.3.1). Eight settings sections had no heading structure
@@ -160,17 +209,21 @@ main#app {
    reset so the headings render exactly as the <div>s they replaced. */
 .section-title {
   margin: 0;
-  font-size: 17px;
+  padding: 0;
+  font-size: var(--vr-text-lg);
   font-weight: 700;
+  color: var(--vr-text);
+  text-transform: none;
   letter-spacing: -0.01em;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
 .subsection-label {
   margin: 0;
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -184,10 +237,10 @@ main#app {
    every case, which printed the word "off" in the most emphatic colour on the
    page: an inactive feature announcing itself louder than an active one. */
 .count-chip {
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: var(--vr-radius-sm);
+  padding: 1px 8px;
+  border-radius: var(--vr-radius-pill);
   background: color-mix(in srgb, var(--vr-primary) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--vr-primary) 32%, transparent);
   color: var(--vr-primary-text);
@@ -202,16 +255,17 @@ main#app {
 }
 
 .section-desc {
-  font-size: 13px;
+  max-width: 72ch;
+  font-size: var(--vr-text-md);
   color: var(--vr-text-muted);
 }
 
 .row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
+  justify-content: flex-start;
+  gap: 8px 12px;
+  padding: 4px 0;
   flex-wrap: wrap;
 }
 
@@ -224,7 +278,7 @@ main#app {
    file. */
 .row + .row {
   border-top: 1px solid var(--vr-border);
-  padding-top: 12px;
+  padding-top: 14px;
 }
 
 .row-label {
@@ -232,36 +286,43 @@ main#app {
   flex-direction: column;
   gap: 2px;
   flex: 1;
-  min-width: 0;
+  /* A floor, so a wide field wraps below its label instead of squeezing it to
+     one word per line on a narrow window. */
+  min-width: min(200px, 100%);
 }
 
 .row-label .title {
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .row-label .desc {
-  font-size: 12px;
+  max-width: 72ch;
+  font-size: var(--vr-text-sm);
   color: var(--vr-text-muted);
 }
 
 .input {
   font: inherit;
+  font-size: var(--vr-text-md);
+  min-height: 36px;
+  max-width: 100%;
   padding: 6px 10px;
   border: 1px solid var(--vr-input);
   border-radius: var(--vr-radius-sm);
   background: var(--vr-bg);
   color: var(--vr-text);
-  outline: none;
+  transition: border-color 0.12s ease;
 }
 
+.input:hover:not(:disabled),
 .input:focus {
   border-color: var(--vr-primary-text);
 }
 
 .input.mono {
   font-family: var(--vr-mono);
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
 }
 
 .input.wide {
@@ -276,23 +337,24 @@ textarea.input {
 
 .btn {
   font: inherit;
-  min-height: 24px;
-  padding: 8px 14px;
+  min-height: 36px;
+  padding: 6px 14px;
   border-radius: var(--vr-radius-sm);
   border: 1px solid var(--vr-input);
   background: var(--vr-bg);
   color: var(--vr-text);
   cursor: pointer;
-  font-weight: 500;
-  font-size: 13px;
+  font-weight: 600;
+  font-size: var(--vr-text-md);
   transition:
     background 0.12s ease,
     border-color 0.12s ease,
-    color 0.12s ease;
+    color 0.12s ease,
+    filter 0.12s ease;
 }
 
-.btn:hover {
-  background: var(--vr-card);
+.btn:hover:not(:disabled) {
+  background: var(--vr-muted-bg);
 }
 
 .btn.primary {
@@ -301,9 +363,18 @@ textarea.input {
   border-color: var(--vr-primary);
 }
 
+.btn.primary:hover:not(:disabled) {
+  background: var(--vr-primary);
+  filter: brightness(1.08);
+}
+
 .btn.danger {
   color: var(--vr-danger);
   border-color: var(--vr-danger);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--vr-danger) 12%, transparent);
 }
 
 /* A toggle button (Show, on the API key field). Its label does not change, so
@@ -331,14 +402,14 @@ textarea.input {
 
 .checkbox {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 10px 12px;
   border: 1px solid var(--vr-input);
-  border-radius: var(--vr-radius-sm);
+  border-radius: var(--vr-radius);
   background: var(--vr-bg);
   cursor: pointer;
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   line-height: 1.3;
   transition: border-color 0.1s;
 }
@@ -351,21 +422,23 @@ textarea.input {
    2.0:1 against the page on the light theme. --vr-primary-text is 4.56:1. */
 .checkbox.checked {
   border-color: var(--vr-primary-text);
+  box-shadow: inset 0 0 0 1px var(--vr-primary-text);
   background: color-mix(in srgb, var(--vr-primary) 8%, transparent);
 }
 
 .checkbox input {
-  margin: 0;
+  margin: 3px 0 0;
   cursor: pointer;
   accent-color: var(--vr-primary);
 }
 
 .checkbox .name {
   flex: 1;
+  font-weight: 600;
 }
 
 .checkbox .desc {
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
   margin-top: 2px;
 }
@@ -377,7 +450,7 @@ textarea.input {
 }
 
 .checkbox .pill {
-  font-size: 10px;
+  font-size: var(--vr-text-xs);
   padding: 2px 6px;
   border-radius: var(--vr-radius-pill);
   background: var(--vr-bg);
@@ -385,6 +458,15 @@ textarea.input {
   color: var(--vr-text-muted);
   font-weight: 600;
   text-transform: uppercase;
+}
+
+.row .mode-toggle {
+  align-self: flex-start;
+}
+
+.row .mode-toggle button {
+  min-height: 28px;
+  padding: 4px 18px;
 }
 
 /* --- Scan Families grid --- */
@@ -401,7 +483,7 @@ textarea.input {
   gap: 5px;
   padding: 12px 14px;
   border: 1px solid var(--vr-input);
-  border-radius: var(--vr-radius-sm);
+  border-radius: var(--vr-radius);
   background: var(--vr-bg);
   cursor: pointer;
   transition:
@@ -415,7 +497,7 @@ textarea.input {
 
 .family-card.checked {
   border-color: var(--vr-primary-text);
-  background: color-mix(in srgb, var(--vr-primary) 6%, transparent);
+  background: color-mix(in srgb, var(--vr-primary) 8%, transparent);
 }
 
 .family-card-top {
@@ -434,7 +516,7 @@ textarea.input {
 }
 
 .family-name {
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   font-weight: 600;
   flex: 1;
   color: var(--vr-text);
@@ -443,10 +525,10 @@ textarea.input {
 
 .family-id {
   align-self: flex-start;
-  font-size: 9px;
+  font-size: var(--vr-text-xs);
   font-weight: 700;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--vr-radius-sm);
   /* --vr-border as a fill put this at 4.28:1 on the light theme; --vr-muted-bg
      is the surface token and measures 6.28:1 at the same visual weight. */
   background: var(--vr-muted-bg);
@@ -456,7 +538,7 @@ textarea.input {
 }
 
 .family-desc {
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
   line-height: 1.5;
 }
@@ -466,7 +548,7 @@ textarea.input {
 .status-banner {
   padding: 10px 14px;
   border-radius: var(--vr-radius);
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   display: flex;
   align-items: center;
   gap: 10px;
@@ -519,16 +601,29 @@ textarea.input {
   border-radius: var(--vr-radius);
   background: var(--vr-text);
   color: var(--vr-bg);
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   font-weight: 500;
   z-index: 999;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--vr-shadow-overlay);
   animation: vr-rise 160ms ease-out;
 }
 
 .muted {
+  max-width: 72ch;
   color: var(--vr-text-muted);
-  font-size: 12px;
+  font-size: var(--vr-text-md);
+}
+
+.muted strong {
+  color: var(--vr-text);
+}
+
+.muted code {
+  font-family: var(--vr-mono);
+  font-size: var(--vr-text-sm);
+  background: var(--vr-muted-bg);
+  padding: 1px 4px;
+  border-radius: var(--vr-radius-sm);
 }
 
 /* --- Site Alerts: muted hosts list --- */
@@ -549,7 +644,7 @@ textarea.input {
   border: 1px solid var(--vr-border);
   border-radius: var(--vr-radius-sm);
   background: var(--vr-bg);
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
 }
 
 .muted-host-row .host {
@@ -562,7 +657,7 @@ textarea.input {
 }
 
 .muted-host-row .expiry {
-  font-size: 11px;
+  font-size: var(--vr-text-xs);
   color: var(--vr-text-muted);
   flex-shrink: 0;
   white-space: nowrap;
@@ -597,9 +692,8 @@ textarea.input {
   align-items: center;
   cursor: pointer;
   flex-shrink: 0;
-  /* The label IS the hit target and the track is only 20px tall, so the whole
-     control was under the 24px floor (SC 2.5.5). The track stays 20px; the
-     label grows around it. */
+  /* The label IS the hit target and the track is only 22px tall, so the label
+     grows around it to the 24px floor (SC 2.5.5). */
   min-height: 24px;
 }
 
@@ -615,15 +709,15 @@ textarea.input {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  width: 36px;
-  height: 20px;
+  width: 40px;
+  height: 22px;
   padding: 2px;
   /* Off state, SC 1.4.11: --vr-border put the whole control at 1.53:1 against
      the card behind it and the thumb at 1.36:1 against the track, so an
      "off" switch was very nearly invisible on the light theme. --vr-input is
      the control-edge token with the 3:1 floor: 4.02:1 and 3.56:1 respectively. */
   border: 1px solid var(--vr-input);
-  border-radius: 999px;
+  border-radius: var(--vr-radius-pill);
   background: var(--vr-input);
   transition:
     background 0.15s,
@@ -631,11 +725,11 @@ textarea.input {
 }
 
 .switch-thumb {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--vr-bg);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--vr-shadow-thumb);
   transition: transform 0.15s;
 }
 
@@ -648,7 +742,7 @@ textarea.input {
 }
 
 .switch input:checked + .switch-track .switch-thumb {
-  transform: translateX(16px);
+  transform: translateX(18px);
   background: var(--vr-primary-fg);
 }
 
@@ -739,7 +833,7 @@ textarea.input {
 }
 
 .corner-picker-label {
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   font-weight: 600;
   color: var(--vr-text);
 }
@@ -769,7 +863,7 @@ textarea.input {
 }
 
 .pause-banner-desc {
-  font-size: 12px;
+  font-size: var(--vr-text-sm);
   color: var(--vr-text-muted);
   margin-top: 2px;
 }
@@ -793,30 +887,30 @@ textarea.input {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--vr-scrim);
   animation: vr-fade 140ms ease-out;
 }
 
 .dialog {
   width: 100%;
   max-width: 420px;
-  padding: 18px 20px 16px;
+  padding: 20px;
   border: 1px solid var(--vr-border);
-  border-radius: var(--vr-radius);
+  border-radius: var(--vr-radius-lg);
   background: var(--vr-card);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--vr-shadow-overlay);
   animation: vr-rise 180ms ease-out;
 }
 
 .dialog-title {
-  font-size: 15px;
+  font-size: var(--vr-text-lg);
   font-weight: 600;
   color: var(--vr-text);
 }
 
 .dialog-body {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--vr-text-md);
   line-height: 1.6;
   color: var(--vr-text-muted);
 }
