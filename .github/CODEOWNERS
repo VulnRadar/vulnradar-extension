@@ -1,0 +1,10 @@
+# Default owner for everything not matched below
+*           @RejectModders
+
+# The permission allowlist and the manifests. `*` already covers them; the line
+# marks the path as security-critical and survives a future narrowing of `*`. A
+# new permission, host or content-script match changes this directory.
+/manifest/  @RejectModders
+
+# CI and releases
+/.github/   @RejectModders

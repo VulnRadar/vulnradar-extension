@@ -13,7 +13,8 @@
 // the API layer and the tests alike.
 
 /** Suffixes that never name a host on the public internet. Exported so the
- *  README and the docs page, which list them, can be held to this list. */
+ *  README can be held to this list. The docs page on vulnradar.dev lists
+ *  them too. */
 export const NON_PUBLIC_SUFFIXES: readonly string[] = [
   ".localhost",
   ".local",

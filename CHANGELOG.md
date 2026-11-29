@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.2.3] - Unreleased
+
+Includes the changes made as 0.2.2, which was not released.
+
+### Security
+
+- Site Alerts sends only the hostname and the address without its query string or fragment, and nothing at all for private windows, local names or IP addresses. It used to send each tab's full address, which can carry a password reset or sign-in link.
+- The background accepts a message only from the extension's own pages or content script, and only in the shape it expects. The buttons on the page card answer real clicks only, so a page's script cannot press them.
+- Auto-scan drops the fragment, skips private addresses and any address naming a token, key, session, code or similar in its query (including `apikey`, `sessionid` and `jwt`), never runs active probing or the port sweep, and waits per site between scans.
+- Extension pages have an explicit content security policy that allows connections to the API host only.
+
+### Changed
+
+- The content script runs on `http` and `https` pages only, not every URL.
+- Chrome 120 or newer is required.
+- Network failures are explained in plain words, and pages that cannot be scanned no longer offer a Scan button.
+- Options and the privacy text say that Site Alerts is on by default and what it sends.
+- The project moved from [VulnRadar/vulnradar.dev](https://github.com/VulnRadar/vulnradar.dev) to its own repository. The source package for store review holds the extension's source files only.
+
+### Fixed
+
+- A scan offered on the page card stays usable for a day.
+- Cached results for pages with `@` in the path are no longer deleted, and a new profile records its storage version.
+
+## [0.2.1] - 2026-09-07
+
+### Fixed
+
+- Exporting a report did not work in any Chrome build.
+- Opening the popup could spend a daily scan.
+
+## [0.2.0] - 2026-09-04
+
+Earlier history is in [VulnRadar/vulnradar.dev](https://github.com/VulnRadar/vulnradar.dev).

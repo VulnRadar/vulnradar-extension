@@ -1,8 +1,8 @@
 // Turns a manifest template into the manifest a build ships.
 //
 // Split out of build.mjs so the rules live in one importable place: the build
-// uses it to write dist-chrome/ and dist-firefox/, and tests/extension runs the
-// same function over both templates with the default host and a custom one.
+// uses it to write dist-chrome/ and dist-firefox/, and tests/manifest.test.ts
+// runs the same function over both templates with the default host and a custom one.
 // "No unresolved __API_HOST__ in the output" is only a claim a test can make
 // about code it can call.
 

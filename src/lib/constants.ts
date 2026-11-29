@@ -90,8 +90,7 @@ export const VULNRADAR = {
 } as const;
 
 /** How long an identical site-alert card stays suppressed for one host. The
- *  docs page states this in hours, and tests/extension/docs-claims.test.ts
- *  holds that sentence to this value. */
+ *  docs page on vulnradar.dev states this in hours: change both together. */
 export const SHOWN_SUPPRESS_MS = 4 * 60 * 60 * 1000;
 
 /** How long the card's "Snooze 24h" action silences a host. */

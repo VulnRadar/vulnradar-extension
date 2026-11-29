@@ -14,22 +14,9 @@ import { createWriteStream, unlinkSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { sourceFiles } from "./source-files.mjs";
 
 const root = path.resolve(fileURLToPath(import.meta.url), "../..");
-// store-assets/ is the Chrome Web Store / AMO listing screenshots: half a
-// megabyte of PNGs the extension never references and that AMO's source
-// review has no use for. LICENSE and THIRD-PARTY.md are NOT excluded - the
-// source archive is one of the places a reviewer looks for them.
-const EXCLUDE_DIRS = new Set([
-  "node_modules",
-  "dist-chrome",
-  "dist-firefox",
-  "dist-build",
-  "dist-tsc",
-  "out",
-  "store-assets",
-]);
-
 const PKG = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 const outPath = path.join(
   root,
@@ -38,7 +25,7 @@ const outPath = path.join(
 
 // Same stale-zip cleanup package.mjs already does for the chrome/firefox
 // zips -- otherwise every past build's source zip piles up in the
-// extension root too.
+// repository root too.
 const sourceZipRe = /^vulnradar-extension-v(.+)-source\.zip$/;
 for (const name of await readdir(root)) {
   const m = name.match(sourceZipRe);
@@ -58,17 +45,10 @@ archive.on("error", (err) => {
 });
 archive.pipe(output);
 
-const entries = await readdir(root, { withFileTypes: true });
-for (const entry of entries) {
-  if (EXCLUDE_DIRS.has(entry.name)) continue;
-  if (entry.name.endsWith(".zip")) continue;
-  if (entry.name.endsWith(".tsbuildinfo")) continue;
-  const full = path.join(root, entry.name);
-  if (entry.isDirectory()) {
-    archive.directory(full, entry.name);
-  } else {
-    archive.file(full, { name: entry.name });
-  }
+// Only what scripts/source-files.mjs lists: LICENSE and THIRD-PARTY.md are in
+// it, since the source archive is one of the places a reviewer looks for them.
+for (const name of await sourceFiles(root)) {
+  archive.file(path.join(root, name), { name });
 }
 
 await archive.finalize();

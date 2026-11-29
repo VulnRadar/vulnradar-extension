@@ -31,12 +31,11 @@ No modifications were made to it.
 
 ## Everything else
 
-Every other package in `extension/package.json` is a build-time or type-only
-dependency (Vite, esbuild, TypeScript, Prettier, sharp, archiver, the
+Every other package in `package.json` is a build-time, test or type-only
+dependency (Vite, TypeScript, Prettier, Vitest, sharp, archiver, the
 `@types/*` packages). None of them contribute code to the shipped extension,
 so they are not distributed and are not listed here.
 
 The extension's own source is at
-https://github.com/VulnRadar/vulnradar.dev under `extension/`, and the AMO
-submission includes a source archive built by
-`extension/scripts/package-source.mjs`.
+https://github.com/VulnRadar/vulnradar-extension, and the AMO submission
+includes a source archive built by `scripts/package-source.mjs`.

@@ -1,0 +1,413 @@
+name: Release
+
+# Pushing a tag vX.Y.Z on a commit of main, matching package.json's version and
+# a dated CHANGELOG.md section, builds the store packages and the source
+# package from that commit and attaches them to a GitHub Release, with an SBOM
+# and a signed sha256sums.txt. Uploading to the Chrome Web Store and AMO stays
+# a manual step (README, "Publishing").
+#
+# The checks here run from the tagged commit's own copy of this file, so they
+# catch mistakes, not someone who may push tags. Who may create or move a v*
+# tag is a repository rule (.github/rulesets/release-tags.json).
+#
+# security: four jobs, because `npm ci` runs third-party install scripts and a
+# job that runs package code must not be able to publish or sign anything.
+#   - gate: requires a green CI run on the tagged commit; installs nothing
+#   - build: runs the package code, with contents: read and no token
+#   - lint-firefox: runs web-ext over a copy of the Firefox build, with
+#     contents: read, no secret, and nothing uploaded
+#   - release: installs no packages; checks every file against the hashes the
+#     build job recorded, then signs the sums file and uploads
+#
+# To verify a release:
+#
+#   cosign verify-blob \
+#     --bundle sha256sums.txt.cert \
+#     --certificate-identity-regexp '^https://github[.]com/VulnRadar/vulnradar-extension/[.]github/workflows/release[.]yml@refs/tags/v[0-9]+[.][0-9]+[.][0-9]+$' \
+#     --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
+#     sha256sums.txt
+#   sha256sum --ignore-missing -c sha256sums.txt
+
+on:
+  push:
+    tags: ["v*"]
+
+# One run at a time per tag, never cancelled: a cancelled run could stop
+# between signing the sums file and uploading it.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+# Nothing at the top level: each job states its own scopes.
+permissions: {}
+
+env:
+  BLOB_SIGNER_IDENTITY: "^https://github[.]com/VulnRadar/vulnradar-extension/[.]github/workflows/release[.]yml@refs/tags/v[0-9]+[.][0-9]+[.][0-9]+$"
+  SIGNER_OIDC_ISSUER: https://token.actions.githubusercontent.com
+
+jobs:
+  gate:
+    name: Require a matching version and a green CI run
+    runs-on: ubuntu-latest
+    # A 45 minute wait for CI, and a little more.
+    timeout-minutes: 50
+    # security: no Actions cache in any job of this workflow, so nothing an
+    # earlier job saved lands next to a credential.
+    cache-mode: none
+    permissions:
+      contents: read
+      # Read CI's runs for the tagged commit.
+      actions: read
+    outputs:
+      tag: ${{ steps.vars.outputs.tag }}
+      version: ${{ steps.vars.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve the tag and its version
+        id: vars
+        env:
+          # security: a ref name is untrusted text, so it arrives as an
+          # environment variable and never as a ${{ }} substitution inside the
+          # script body.
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # security: TAG names the release and the artifacts and is written
+          # to GITHUB_OUTPUT. The pattern is anchored at both ends and admits
+          # no whitespace, quote or newline. The value is not printed until it
+          # has matched. A browser manifest takes plain numbers only, so there
+          # is no suffix form.
+          TAG_PATTERN='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ ! "$TAG" =~ $TAG_PATTERN ]]; then
+            echo "::error::The triggering ref is not a version tag (vX.Y.Z); refusing to release it."
+            exit 1
+          fi
+          sha=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
+          if [ "$(git rev-parse --verify "refs/tags/${TAG}^{commit}")" != "$sha" ]; then
+            echo "::error::Tag ${TAG} no longer points at the commit this run was started for. Refusing to release it."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::Tag ${TAG} is not on a commit of main. Merge first, then tag the merged commit."
+            exit 1
+          fi
+          # A version that is not the highest would go backwards for every
+          # user, and the stores refuse it.
+          highest=$(git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          if [ "$highest" != "$TAG" ]; then
+            echo "::error::Tag ${TAG} is lower than ${highest}. Release a higher version."
+            exit 1
+          fi
+          VERSION=$(git show "${sha}:package.json" | jq -r .version)
+          if [ "v${VERSION}" != "$TAG" ]; then
+            echo "::error::Tag ${TAG} does not match the version in package.json."
+            exit 1
+          fi
+          # Fails unless CHANGELOG.md has a dated section for this version.
+          node scripts/ci/release-notes.mjs "$VERSION" > /dev/null
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Require a green CI run for the tagged commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sha=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
+          # A release tagged right after a merge has to wait for CI rather
+          # than fail.
+          deadline=$(( $(date +%s) + 45 * 60 ))
+          # Only a run on main that checked out this commit counts. A
+          # pull_request run carries the pull request head as its head_sha but
+          # tests the merge with main.
+          while :; do
+            runs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=20" \
+              --jq '[.workflow_runs[] | select(.head_branch == "main" and (.event == "push" or .event == "workflow_dispatch" or .event == "schedule")) | {status, conclusion}]')
+            if echo "$runs" | jq -e 'any(.[]; .conclusion == "success")' > /dev/null; then
+              echo "CI passed for ${sha}."
+              break
+            fi
+            if echo "$runs" | jq -e 'length > 0 and all(.[]; .status == "completed")' > /dev/null; then
+              # A stopped run says nothing about the code.
+              if echo "$runs" | jq -e 'all(.[]; .conclusion == "cancelled")' > /dev/null; then
+                echo "::error::CI was cancelled for ${sha}, so it never reported on this commit: rerun CI for this commit, then re-run this workflow."
+                exit 1
+              fi
+              echo "::error::CI did not pass for ${sha}: ${runs}. Fix main, then tag the fixed commit."
+              exit 1
+            fi
+            if [ "$(date +%s)" -ge "${deadline}" ]; then
+              echo "::error::No successful CI run for ${sha} within 45 minutes. Push the commit to main, let CI finish, then re-run this workflow."
+              exit 1
+            fi
+            echo "Waiting for CI on ${sha}: ${runs}"
+            sleep 30
+          done
+
+  build:
+    name: Build release artifacts
+    needs: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    cache-mode: none
+    permissions:
+      contents: read
+    outputs:
+      sums: ${{ steps.sums.outputs.sums }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          # security: nothing is cached or restored in a release.
+          package-manager-cache: false
+
+      - name: Build and package
+        # Built from `git archive` of the tagged commit, so only committed
+        # files take part, and without .github, so the SBOM below describes the
+        # extension's tree and not the lint tool's.
+        #
+        # The install keeps its install scripts (native packages need them),
+        # which is why this job has no write access and no OIDC token.
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          ARTIFACT_DIR="${RUNNER_TEMP}/release-artifacts"
+          SRC_DIR="${RUNNER_TEMP}/extension-src"
+          mkdir -p "${ARTIFACT_DIR}" "${SRC_DIR}"
+          git archive "${GITHUB_SHA}" -- . ':(exclude).github' | tar -x -C "${SRC_DIR}"
+          cd "${SRC_DIR}"
+          node scripts/ci/clean-install.mjs
+          # The full chain: package.mjs refuses to ship a build containing
+          # sourcemaps, and package-source.mjs produces the source archive
+          # AMO review asks for.
+          npm run build
+          node scripts/verify-dist.mjs
+          mv "vulnradar-chrome-v${VERSION}.zip" \
+             "vulnradar-firefox-v${VERSION}.zip" \
+             "vulnradar-extension-v${VERSION}-source.zip" \
+             "${ARTIFACT_DIR}/"
+
+      - name: Check registry signatures
+        # Every package in the tree that emitted content.js carries a valid
+        # registry signature. This job holds no credential.
+        working-directory: ${{ runner.temp }}/extension-src
+        run: npm audit signatures
+
+      - name: Generate the SBOM (CycloneDX, JSON)
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          path: ${{ runner.temp }}/extension-src
+          format: cyclonedx-json
+          output-file: ${{ runner.temp }}/release-artifacts/vulnradar-extension-v${{ needs.gate.outputs.version }}.sbom.cdx.json
+          upload-artifact: false
+
+      - name: Record the hashes of the built files
+        # security: a job output cannot be changed by a later job, an uploaded
+        # artifact can. The release job signs only files that match these.
+        id: sums
+        run: |
+          set -euo pipefail
+          cd "${RUNNER_TEMP}/release-artifacts"
+          {
+            echo "sums<<END_OF_SUMS"
+            sha256sum -- *.zip *.cdx.json
+            echo "END_OF_SUMS"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload the built artifacts
+        # The release job takes the files it expects out of this by name.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-artifacts/
+          if-no-files-found: error
+          # Long enough to re-run the release job by hand after a failure.
+          retention-days: 7
+          overwrite: true
+
+      - name: Upload the Firefox build for the lint
+        # For the lint-firefox job and nothing else. The release job never
+        # downloads it.
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: firefox-build
+          path: ${{ runner.temp }}/extension-src/dist-firefox/
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 7
+          overwrite: true
+
+  # security: web-ext and its dependency tree are third-party code, and they
+  # run when the linter does. Here they get a copy of the Firefox build and
+  # nothing else: no secret, no write scope and nothing uploaded.
+  lint-firefox:
+    name: Lint the Firefox package the way AMO does
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    cache-mode: none
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Download the Firefox build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: firefox-build
+          path: ${{ runner.temp }}/dist-firefox
+
+      - name: Lint the Firefox package the way AMO does
+        run: |
+          set -euo pipefail
+          node "$GITHUB_WORKSPACE/scripts/ci/clean-install.mjs" --ignore-scripts
+          npx --no-install web-ext lint \
+            --source-dir "${RUNNER_TEMP}/dist-firefox" \
+            --output json > "${RUNNER_TEMP}/web-ext-lint.json" || true
+          node "$GITHUB_WORKSPACE/scripts/ci/web-ext-lint-report.mjs" \
+            "${RUNNER_TEMP}/web-ext-lint.json" lint-exceptions.json
+        working-directory: .github/tools/web-ext
+
+  release:
+    name: Sign and publish the release
+    needs: [gate, build, lint-firefox]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    cache-mode: none
+    permissions:
+      contents: write
+      # cosign keyless signing (OIDC token exchange).
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Download the built artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build
+
+      - name: Install cosign
+        # The installer is pinned by commit, and that commit names the cosign
+        # release it downloads and verifies.
+        uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+
+      - name: Sum and sign the artifacts
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+          BUILD_SUMS: ${{ needs.build.outputs.sums }}
+        run: |
+          set -euo pipefail
+          ARTIFACT_DIR="${RUNNER_TEMP}/release-artifacts"
+          mkdir -p "${ARTIFACT_DIR}"
+          # security: by exact name, and a missing file stops the job. A glob
+          # here would sum, sign and attach whatever else the build job put in
+          # its artifact.
+          FILES=(
+            "vulnradar-chrome-v${VERSION}.zip"
+            "vulnradar-firefox-v${VERSION}.zip"
+            "vulnradar-extension-v${VERSION}-source.zip"
+            "vulnradar-extension-v${VERSION}.sbom.cdx.json"
+          )
+          for f in "${FILES[@]}"; do
+            if [ ! -f "${RUNNER_TEMP}/release-build/$f" ]; then
+              echo "::error::The build job's artifact has no $f."
+              exit 1
+            fi
+            cp "${RUNNER_TEMP}/release-build/$f" "${ARTIFACT_DIR}/"
+          done
+          cd "${ARTIFACT_DIR}"
+          # Every file must be the one the build job made.
+          for f in "${FILES[@]}"; do
+            if ! grep -qxF -- "$(sha256sum -- "$f")" <<< "${BUILD_SUMS}"; then
+              echo "::error::$f does not match the hash the build job recorded."
+              exit 1
+            fi
+          done
+          sha256sum -- "${FILES[@]}" | sort -k2 > sha256sums.txt
+          cat sha256sums.txt
+          # Signing the sums file anchors every hash in it. Unsigned, it comes
+          # from the same host as the files it describes.
+          cosign sign-blob --yes --bundle sha256sums.txt.cert sha256sums.txt
+          cosign verify-blob \
+            --bundle sha256sums.txt.cert \
+            --certificate-identity-regexp "$BLOB_SIGNER_IDENTITY" \
+            --certificate-oidc-issuer "$SIGNER_OIDC_ISSUER" \
+            sha256sums.txt
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.gate.outputs.tag }}
+          VERSION: ${{ needs.gate.outputs.version }}
+        run: |
+          set -euo pipefail
+          DIR="${RUNNER_TEMP}/release-artifacts"
+          # Exactly the files the step above summed, and the sums themselves.
+          mapfile -t NAMES < <(awk '{ print $2 }' "${DIR}/sha256sums.txt")
+          # set -e does not see a failure inside the process substitution.
+          if [ "${#NAMES[@]}" -ne 4 ]; then
+            echo "::error::sha256sums.txt does not name the four release files."
+            exit 1
+          fi
+          NAMES+=("sha256sums.txt" "sha256sums.txt.cert")
+          FILES=("${NAMES[@]/#/${DIR}/}")
+          # The files were built from this commit. A tag moved since then would
+          # put them on a release naming different code.
+          built=$(git rev-parse --verify "${GITHUB_SHA}^{commit}")
+          tagged=$(gh api "repos/${GH_REPO}/commits/tags/${TAG}" --jq .sha)
+          if [ "$tagged" != "$built" ]; then
+            echo "::error::Tag ${TAG} moved while this release was building. Refusing to publish."
+            exit 1
+          fi
+          if existing=$(gh release view "${TAG}" --json assets --jq '.assets[].name' 2> /dev/null); then
+            # security: published files are never replaced. Someone may have
+            # downloaded them or submitted them to a store.
+            for name in "${NAMES[@]}"; do
+              if grep -qxF -- "$name" <<< "$existing"; then
+                echo "::error::Release ${TAG} already has $name. Release a new version, or delete the unfinished release by hand and re-run."
+                exit 1
+              fi
+            done
+            gh release upload "${TAG}" "${FILES[@]}"
+            gh release edit "${TAG}" --latest
+          else
+            node scripts/ci/release-notes.mjs "${VERSION}" > "${RUNNER_TEMP}/notes.md"
+            gh release create "${TAG}" \
+              --verify-tag \
+              --title "${TAG}" \
+              --notes-file "${RUNNER_TEMP}/notes.md" \
+              --latest \
+              "${FILES[@]}"
+          fi
+          gh release view "${TAG}" --json url -q .url >> "$GITHUB_STEP_SUMMARY"

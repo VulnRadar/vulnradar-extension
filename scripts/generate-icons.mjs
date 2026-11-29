@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Generate 16/32/48/128 PNG icons from the source SVG.
-// Input: extension/public/favicon.svg (radar-style, from main project)
-// Output: extension/public/icons/icon-{16,32,48,128}.png
+// Input: public/favicon.svg (radar-style, from VulnRadar/vulnradar.dev)
+// Output: public/icons/icon-{16,32,48,128}.png
 // Also writes a 128x128 fallback to public/icons/icon-128-from-svg.png.
 
 import { mkdir, readFile } from "node:fs/promises";
@@ -18,7 +18,7 @@ const SIZES = [16, 32, 48, 128];
 
 if (!existsSync(SRC)) {
   console.error(`[icons] source not found: ${SRC}`);
-  console.error(`[icons] copy public/favicon.svg from the main repo first.`);
+  console.error(`[icons] copy public/favicon.svg from VulnRadar/vulnradar.dev first.`);
   process.exit(1);
 }
 
