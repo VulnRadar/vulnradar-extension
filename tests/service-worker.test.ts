@@ -357,6 +357,40 @@ describe("before the scanning rules are agreed to", () => {
     expect(storageData.autoScannedAt ?? null).toBeNull();
   });
 
+  it("shows no card or badge from results cached by an earlier version", async () => {
+    installFetch({
+      reputation: {
+        known: true,
+        host: "example.com",
+        dangerScore: 6,
+        verdict: "caution",
+        severityCounts: { critical: 0, high: 1, medium: 0, low: 0, info: 0 },
+        lastScannedAt: "2026-10-26T12:00:00.000Z",
+        scanId: 5,
+      },
+    });
+    seedAuth();
+    const router = await boot();
+    await settle();
+    const load = () =>
+      deliver(
+        router,
+        { kind: "page:loaded" },
+        contentSender("https://example.com/page"),
+      );
+    await load();
+    expect(sentToTab("reputation:known")).toHaveLength(1);
+
+    // The state after an update: caches present, nothing agreed to.
+    delete storageData.consent;
+    delete storageData.lastShownReputation;
+    fake.tabs.sendMessage.mockClear();
+    fake.action.setBadgeText.mockClear();
+    await load();
+    expect(fake.tabs.sendMessage).not.toHaveBeenCalled();
+    expect(fake.action.setBadgeText).not.toHaveBeenCalled();
+  });
+
   it("a scan from the popup is refused", async () => {
     const { net, router } = await bootWithoutConsent("off");
     const out = (await deliver(

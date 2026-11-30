@@ -4,11 +4,11 @@ The VulnRadar browser extension is licensed under the GNU General Public
 License v3.0 only (GPL-3.0-only). The full text is in the `LICENSE` file shipped alongside this
 one, both inside the packaged extension and in the source tree.
 
-The build inlines the two runtime dependencies below into the shipped
-bundles (`background.js`, `content.js`, `popup.js`, `options.js`,
-`welcome.js`), so they are distributed as part of every install. Any change made
-to one is noted in its section below. They keep
-their own licenses.
+Every install also includes the third-party work listed below: two runtime
+libraries and the bundler's helper code, inlined into the shipped bundles
+(`background.js`, `content.js`, `popup.js`, `options.js`, `welcome.js` and the
+files they share), and an icon drawing used in the extension's icon files. Any
+change made to one is noted in its section. Each keeps its own license.
 
 ## webextension-polyfill 0.12.0
 

@@ -1490,7 +1490,7 @@ function SectionPrivacy(): TemplateResult {
   async function clearCache() {
     const ok = await askConfirm({
       title: "Clear all locally cached data?",
-      body: "This wipes the API key, settings and scan history stored on this device. You'll need to paste your API key again. Your VulnRadar account and its scan history are not affected.",
+      body: "This wipes the API key, settings, scan history and your agreement to the scanning rules stored on this device. You'll need to agree and paste your API key again. Your VulnRadar account and its scan history are not affected.",
       confirmLabel: "Clear local cache",
       danger: true,
     });
@@ -1551,8 +1551,8 @@ function SectionPrivacy(): TemplateResult {
         <div class="row-label">
           <div class="title">Clear local cache</div>
           <div class="desc">
-            Removes API key, settings, and history from extension storage on
-            this device
+            Removes the API key, settings, history and your agreement from
+            extension storage on this device
           </div>
         </div>
         <button class="btn danger" @click=${clearCache}>Clear cache</button>
