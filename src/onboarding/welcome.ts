@@ -133,22 +133,23 @@ function injectStyles() {
     .welcome {
       max-width: 640px;
       margin: 0 auto;
-      padding: 40px 24px;
+      padding: 48px 20px;
       display: flex;
       flex-direction: column;
-      gap: 32px;
+      gap: 16px;
     }
     .welcome-hero {
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      margin-bottom: 16px;
     }
     .logo-icon {
       width: 48px;
       height: 48px;
-      border-radius: 10px;
+      border-radius: var(--vr-radius-lg);
       display: block;
       margin-bottom: 8px;
     }
@@ -160,63 +161,77 @@ function injectStyles() {
     }
     .tagline {
       color: var(--vr-text-muted);
-      font-size: 15px;
+      font-size: var(--vr-text-lg);
       max-width: 480px;
       margin: 0;
     }
-    /* Hairline-separated rows rather than three floating blocks: this is a
-       procedure, so it should read like one list you work down, not like three
-       cards you could take in any order. */
+    /* One card with hairline-separated rows rather than three floating blocks:
+       this is a procedure, so it should read like one list you work down, not
+       like three cards you could take in any order. */
     .steps {
       display: flex;
       flex-direction: column;
       list-style: none;
       margin: 0;
       padding: 0;
-      border-top: 1px solid var(--vr-border);
+      background: var(--vr-card);
+      border: 1px solid var(--vr-border);
+      border-radius: var(--vr-radius-lg);
     }
     .step {
       display: flex;
-      gap: 16px;
-      align-items: baseline;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--vr-border);
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 20px;
     }
     /* The numeral stays: these genuinely are three steps in an order and the
-       reader needs to know which one they are on. The filled brand-blue circle
-       around it does not. It is the shape every generated onboarding page
-       takes, and it spent the page's only strong colour on decoration while
-       the one thing you are meant to press sits below in the same colour. */
+       reader needs to know which one they are on. It sits in a neutral tile, not
+       a filled brand-blue circle: the one strong colour on the page belongs to
+       the thing you are meant to press. */
     .step-num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
       width: 28px;
+      height: 28px;
+      border-radius: var(--vr-radius);
+      border: 1px solid var(--vr-border);
+      background: var(--vr-muted-bg);
       font-family: var(--vr-mono);
-      font-size: 20px;
-      font-weight: 600;
-      line-height: 1.2;
+      font-size: var(--vr-text-md);
+      font-weight: 700;
       color: var(--vr-text-muted);
       font-variant-numeric: tabular-nums;
     }
     .step-body {
       flex: 1;
     }
+    .step-body {
+      min-width: 0;
+    }
+    .step + .step {
+      border-top: 1px solid var(--vr-border);
+    }
     .step-body h2 {
-      font-size: 15px;
+      font-size: var(--vr-text-lg);
       font-weight: 600;
-      margin: 0 0 4px;
+      line-height: 28px;
+      margin: 0 0 2px;
     }
     .step-body p {
-      font-size: 13px;
+      font-size: var(--vr-text-md);
       color: var(--vr-text-muted);
-      line-height: 1.5;
+      line-height: 1.6;
       margin: 0;
     }
     .step-body code {
       font-family: var(--vr-mono);
-      font-size: 11px;
-      background: var(--vr-card);
+      font-size: var(--vr-text-sm);
+      background: var(--vr-muted-bg);
       padding: 1px 5px;
-      border-radius: 3px;
+      border-radius: var(--vr-radius-sm);
+      overflow-wrap: anywhere;
     }
     .link {
       font: inherit;
@@ -230,19 +245,20 @@ function injectStyles() {
       cursor: pointer;
     }
     .privacy-callout {
-      padding: 12px 16px;
+      padding: 16px 20px;
       background: var(--vr-card);
       border: 1px solid var(--vr-border);
-      border-radius: var(--vr-radius);
-      font-size: 12px;
+      border-radius: var(--vr-radius-lg);
+      font-size: var(--vr-text-md);
       color: var(--vr-text-muted);
-      line-height: 1.5;
+      line-height: 1.6;
     }
     .privacy-callout code {
       font-family: var(--vr-mono);
-      font-size: 11px;
+      font-size: var(--vr-text-sm);
       background: transparent;
       padding: 0;
+      overflow-wrap: anywhere;
     }
     .privacy-callout strong {
       color: var(--vr-text);
@@ -250,11 +266,14 @@ function injectStyles() {
     .actions {
       display: flex;
       justify-content: center;
+      margin-top: 8px;
     }
     .btn {
       font: inherit;
-      padding: 10px 20px;
-      border-radius: var(--vr-radius);
+      min-height: 44px;
+      min-width: 220px;
+      padding: 10px 24px;
+      border-radius: var(--vr-radius-sm);
       border: 1px solid var(--vr-input);
       background: var(--vr-bg);
       color: var(--vr-text);
@@ -266,6 +285,9 @@ function injectStyles() {
       background: var(--vr-primary);
       color: var(--vr-primary-fg);
       border-color: var(--vr-primary);
+    }
+    .btn.primary:hover {
+      filter: brightness(1.08);
     }
   `;
   document.head.appendChild(s);

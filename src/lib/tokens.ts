@@ -50,6 +50,7 @@ function themeBlock(theme: ThemeName, indent: string): string {
     `--vr-warning: ${t.warning};`,
     `--vr-danger: ${t.danger};`,
     `--vr-info: ${t.info};`,
+    `--vr-shadow-overlay: ${t.shadowOverlay};`,
     ...SEVERITY_KEYS.map((k) => `--vr-sev-${k}: ${t.severity[k]};`),
     ...SEVERITY_KEYS.map((k) => `--vr-sev-${k}-text: ${t.severityText[k]};`),
   ];
@@ -60,10 +61,17 @@ function metricsBlock(indent: string): string {
   const lines = [
     `--vr-radius: ${METRICS.radius};`,
     `--vr-radius-sm: ${METRICS.radiusSm};`,
+    `--vr-radius-lg: ${METRICS.radiusLg};`,
     `--vr-radius-pill: ${METRICS.radiusPill};`,
     `--vr-font: ${METRICS.font};`,
     `--vr-mono: ${METRICS.mono};`,
+    `--vr-text-xs: ${METRICS.textXs};`,
+    `--vr-text-sm: ${METRICS.textSm};`,
+    `--vr-text-md: ${METRICS.textMd};`,
+    `--vr-text-lg: ${METRICS.textLg};`,
     `--vr-shadow: ${METRICS.shadow};`,
+    `--vr-shadow-thumb: ${METRICS.shadowThumb};`,
+    `--vr-scrim: ${METRICS.scrim};`,
   ];
   return lines.map((line) => indent + line).join("\n");
 }
