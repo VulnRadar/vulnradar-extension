@@ -27,7 +27,8 @@ for this exact version. No modifications were made to it.
 - Source: https://github.com/lit/lit/tree/main/packages/lit-html
 - License text: https://github.com/lit/lit/blob/main/packages/lit-html/LICENSE
 
-No modifications were made to it.
+Changed while building: its templates are parsed with DOMParser instead of
+being assigned to innerHTML. The change is in scripts/lit-template-parser.mjs.
 
 ## Everything else
 

@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
 import { normalizeApiHost } from "./scripts/manifest.mjs";
+import { litTemplateParser } from "./scripts/lit-template-parser.mjs";
 
 const root = resolve(import.meta.dirname, "src");
 
@@ -47,6 +48,7 @@ export default defineConfig(({ mode }) => ({
   // never references them.
   publicDir: resolve(import.meta.dirname, "public"),
   define: API_HOST_DEFINE,
+  plugins: [litTemplateParser()],
   resolve: {
     alias: {
       "@": resolve(import.meta.dirname, "src/lib"),
