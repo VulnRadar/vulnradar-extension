@@ -1472,3 +1472,8 @@ select:focus-visible,
   gap: 4px 12px;
   font-size: 11px;
 }
+/* The popup footer is laid out bottom up; this keeps the policy links under
+   its buttons, in the order the keyboard reaches them. */
+.popup-footer .legal-links {
+  order: -1;
+}
