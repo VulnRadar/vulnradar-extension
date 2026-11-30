@@ -1,6 +1,6 @@
-// Onboarding / welcome page. Shown when the user opens the options
-// page for the first time and has no API key stored. Step-by-step
-// instructions to create + paste a VulnRadar API key.
+// Onboarding / welcome page. Opened on first install, and after an update for
+// anyone who has not agreed to the scanning rules yet: the agreement, then
+// step-by-step instructions to create + paste a VulnRadar API key.
 //
 // Deliberately demo-free: the extension requires an authenticated
 // VulnRadar account. There is no "try without signing up" path.
@@ -11,8 +11,12 @@
 import { html, render, type TemplateResult } from "lit-html";
 import browser from "webextension-polyfill";
 import { VULNRADAR } from "../lib/constants";
+import { giveConsent, hasConsent } from "../lib/consent";
+import { ConsentNotice, LegalLinks } from "../popup/components/consent-notice";
 
 const root = document.getElementById("app")!;
+/** null until storage has answered, so the agreement never flashes. */
+let consented: boolean | null = null;
 
 function App(): TemplateResult {
   return html`
@@ -27,9 +31,18 @@ function App(): TemplateResult {
         />
         <h1>Welcome to VulnRadar</h1>
         <p class="tagline">
-          One-click vulnerability scanning for any website you visit.
+          One-click vulnerability scanning for sites you are allowed to test.
         </p>
       </div>
+
+      ${consented === false ? ConsentNotice(agree) : null}
+      ${
+        consented
+          ? html`<p class="agreed" role="status">
+              You agreed to the scanning rules.
+            </p>`
+          : null
+      }
 
       <!-- a11y (SC 1.3.1): the step headings were h3 directly under the h1
            above, skipping h2, and the big numbered circle beside each one is
@@ -94,10 +107,10 @@ function App(): TemplateResult {
         <strong>Site Alerts is on by default.</strong> When you open a public
         web page, the extension sends its hostname and its address without the
         query string or fragment to <code>${VULNRADAR.apiHost}</code>, to show
-        you a past scan or offer one. Private windows, localhost, IP addresses
-        and intranet names are never sent. Turn it off under Settings › Site
-        Alerts. Scanning a page sends the address you scan, and auto-scan is off
-        until you turn it on.
+        you a past scan or offer one. The extension does not run in private
+        windows, and localhost, IP addresses and intranet names are never sent.
+        Turn it off under Settings › Site Alerts. Scanning a page sends the
+        address you scan, and auto-scan is off until you turn it on.
       </div>
 
       <div class="actions">
@@ -105,12 +118,19 @@ function App(): TemplateResult {
           Open Settings
         </button>
       </div>
+      ${LegalLinks()}
     </div>
   `;
 }
 
 async function openOptions() {
   await browser.runtime.openOptionsPage();
+}
+
+async function agree() {
+  await giveConsent();
+  consented = true;
+  render(App(), root);
 }
 
 function injectStyles() {
@@ -268,6 +288,15 @@ function injectStyles() {
       justify-content: center;
       margin-top: 8px;
     }
+    .agreed {
+      margin: 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--vr-text-muted);
+    }
+    .welcome .legal-links {
+      justify-content: center;
+    }
     .btn {
       font: inherit;
       min-height: 44px;
@@ -295,3 +324,7 @@ function injectStyles() {
 
 injectStyles();
 render(App(), root);
+void hasConsent().then((agreed) => {
+  consented = agreed;
+  render(App(), root);
+});

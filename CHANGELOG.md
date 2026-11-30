@@ -4,9 +4,19 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 
 ## [Unreleased]
 
+### Added
+
+- A one-time agreement before the extension sends any page address: only scan sites you own or have permission to test, the responsibility is yours, and you accept the Terms, Privacy Policy and Acceptable Use Policy. The welcome page, popup and Options ask until you agree. After an update the welcome page opens if you have not agreed yet, and scans and Site Alerts wait until you do.
+- Links to those three policies in the popup, Options and the welcome page.
+
 ### Changed
 
+- The extension no longer runs in private windows, so nothing from them is stored on the device.
 - Refreshed the popup, settings, welcome page and site alert card, and fixed centred settings headings, wrapped popup footer buttons and a left-pinned full-tab view.
+
+### Fixed
+
+- The packaged notices now include the full licence texts for lit-html, the Lucide radar icon the extension's icon is built on, and the bundler's helper code.
 
 ## [0.2.5] - 2026-11-29
 

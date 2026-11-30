@@ -4,6 +4,7 @@
   "version": "__VERSION__",
   "description": "Scan the page you're on for missing security headers, weak TLS, unsafe cookies and exposed files. Needs a VulnRadar API key.",
   "homepage_url": "__API_HOST__/docs/extension",
+  "incognito": "not_allowed",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",

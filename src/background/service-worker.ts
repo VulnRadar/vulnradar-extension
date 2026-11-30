@@ -42,6 +42,7 @@ import browser from "webextension-polyfill";
 import type Browser from "webextension-polyfill";
 import { fetchReport, VulnRadarApiError } from "../lib/api";
 import { refreshMe } from "../lib/auth";
+import { hasConsent } from "../lib/consent";
 import { get, getApiKey, loadAll, patchSettings, set } from "../lib/storage";
 import {
   canAutoScanNow,
@@ -104,20 +105,28 @@ function guardContext(): GuardContext {
 
 // ---- Lifecycle ----
 
+/**
+ * The onboarding page: the agreement, then how to create and paste an API key.
+ * Falls back to the options page, which shows the same agreement.
+ */
+async function openWelcome(): Promise<void> {
+  try {
+    await browser.tabs.create({
+      url: browser.runtime.getURL("welcome.html"),
+    });
+  } catch {
+    await browser.runtime.openOptionsPage();
+  }
+}
+
 browser.runtime.onInstalled.addListener(async (details) => {
-  if (details.reason === "install") {
-    // First install: open the dedicated onboarding page (welcome.html), which
-    // walks through creating an account, generating an API key, and pasting it
-    // in -- a friendlier first run than dropping straight into the full options
-    // page. Its buttons hand off to openOptionsPage() once the user is ready.
-    // Falls back to the options page if the welcome tab can't be created.
-    try {
-      await browser.tabs.create({
-        url: browser.runtime.getURL("welcome.html"),
-      });
-    } catch {
-      await browser.runtime.openOptionsPage();
-    }
+  // On first install, and after an update for anyone who has not agreed yet:
+  // nothing is scanned or looked up for them until they do.
+  if (
+    details.reason === "install" ||
+    (details.reason === "update" && !(await hasConsent()))
+  ) {
+    await openWelcome();
   }
   // Wipe any extension-wide default badge left over from before every
   // badge write was made tab-scoped (see lib/badge.ts) - that global value
@@ -189,6 +198,7 @@ contextMenus?.onClicked.addListener((info, tab) => {
   void (async () => {
     const storage = await loadAll();
     if (!storage.auth) return;
+    if (!(await hasConsent())) return openWelcome();
     await runScanAndNotify(url, storage.settings, tab?.id);
   })();
 });
@@ -328,7 +338,8 @@ async function maybeShowReputationFromTab(tab: SenderTab): Promise<void> {
   if (host === new URL(VULNRADAR.apiHost).hostname) return;
 
   const storage = await loadAll();
-  if (!storage.auth) return;
+  // Before the agreement there is no card either, cached results included.
+  if (!storage.auth || !(await hasConsent())) return;
   if (!(await canShowPopupForUrl(lookup, storage.settings))) return;
 
   let rep: ReputationResponse | null;
@@ -474,6 +485,7 @@ async function maybeAutoScanUrl(
 ): Promise<void> {
   // Same rule as Site Alerts: a private window is never scanned unattended.
   if (incognito) return;
+  if (!(await hasConsent())) return;
 
   let host: string;
   try {

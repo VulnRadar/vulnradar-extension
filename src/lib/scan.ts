@@ -17,6 +17,7 @@ import {
 import { get, set, update, getApiKey } from "./storage";
 import { VULNRADAR } from "./constants";
 import { looksLikeApiKey } from "./auth";
+import { CONSENT_NEEDED, hasConsent } from "./consent";
 import {
   carriesCredential,
   isPublicHostname,
@@ -393,6 +394,7 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
   if (!apiKey || !looksLikeApiKey(apiKey)) {
     throw new ScanUnauthenticatedError();
   }
+  if (!(await hasConsent())) throw new Error(CONSENT_NEEDED);
 
   const url = normalizeUrl(input.url);
   const mode = input.mode ?? input.settings.scanMode;

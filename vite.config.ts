@@ -72,6 +72,9 @@ export default defineConfig(({ mode }) => ({
     minify: true,
     sourcemap: mode === "development",
     target: "es2022",
+    // Every supported browser preloads modules itself, so Vite's own fallback
+    // code stays out of the packages.
+    modulePreload: { polyfill: false },
     rollupOptions: {
       input: {
         popup: resolve(import.meta.dirname, "src/popup.html"),

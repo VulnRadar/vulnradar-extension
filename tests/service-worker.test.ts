@@ -322,6 +322,110 @@ describe("Site Alerts: what a page load sends", () => {
   });
 });
 
+describe("before the scanning rules are agreed to", () => {
+  async function bootWithoutConsent(autoScan = "onPageLoad") {
+    const net = installFetch();
+    seedAuth();
+    delete storageData.consent;
+    storageData.settings = { ...DEFAULT_SETTINGS, autoScan };
+    const router = await boot();
+    await settle();
+    net.calls.length = 0;
+    return { net, router };
+  }
+  const welcomeTabs = () =>
+    fake.tabs.create.mock.calls.filter(([props]) =>
+      (props as { url: string }).url.endsWith("welcome.html"),
+    );
+  const installed = async (reason: string) => {
+    for (const listener of fake.runtime.onInstalled.listeners) {
+      await (listener as (d: { reason: string }) => unknown)({ reason });
+    }
+    await settle();
+  };
+
+  it("a page load sends nothing, shows no card and claims no cooldown", async () => {
+    const { net, router } = await bootWithoutConsent();
+    storageData.reputationCache = {};
+    await deliver(
+      router,
+      { kind: "page:loaded" },
+      contentSender("https://example.com/page"),
+    );
+    expect(net.calls).toHaveLength(0);
+    expect(fake.tabs.sendMessage).not.toHaveBeenCalled();
+    expect(storageData.autoScannedAt ?? null).toBeNull();
+  });
+
+  it("shows no card or badge from results cached by an earlier version", async () => {
+    installFetch({
+      reputation: {
+        known: true,
+        host: "example.com",
+        dangerScore: 6,
+        verdict: "caution",
+        severityCounts: { critical: 0, high: 1, medium: 0, low: 0, info: 0 },
+        lastScannedAt: "2026-10-26T12:00:00.000Z",
+        scanId: 5,
+      },
+    });
+    seedAuth();
+    const router = await boot();
+    await settle();
+    const load = () =>
+      deliver(
+        router,
+        { kind: "page:loaded" },
+        contentSender("https://example.com/page"),
+      );
+    await load();
+    expect(sentToTab("reputation:known")).toHaveLength(1);
+
+    // The state after an update: caches present, nothing agreed to.
+    delete storageData.consent;
+    delete storageData.lastShownReputation;
+    fake.tabs.sendMessage.mockClear();
+    fake.action.setBadgeText.mockClear();
+    await load();
+    expect(fake.tabs.sendMessage).not.toHaveBeenCalled();
+    expect(fake.action.setBadgeText).not.toHaveBeenCalled();
+  });
+
+  it("a scan from the popup is refused", async () => {
+    const { net, router } = await bootWithoutConsent("off");
+    const out = (await deliver(
+      router,
+      { kind: "scan:url", url: "https://example.com/" },
+      POPUP,
+    )) as { ok: boolean; error: string };
+    expect(out.ok).toBe(false);
+    expect(out.error).toMatch(/Agree to the scanning rules/);
+    expect(net.scans()).toHaveLength(0);
+  });
+
+  it("the right-click menu opens the agreement instead of scanning", async () => {
+    const { net } = await bootWithoutConsent("off");
+    const click = fake.contextMenus.onClicked.listeners[0] as (
+      info: unknown,
+      tab: unknown,
+    ) => void;
+    click({ linkUrl: "https://example.com/" }, { id: 3 });
+    await settle();
+    expect(net.scans()).toHaveLength(0);
+    expect(welcomeTabs()).toHaveLength(1);
+  });
+
+  it("an update opens the agreement until it has been accepted", async () => {
+    await bootWithoutConsent("off");
+    await installed("update");
+    expect(welcomeTabs()).toHaveLength(1);
+
+    seedAuth();
+    await installed("update");
+    expect(welcomeTabs()).toHaveLength(1);
+  });
+});
+
 describe("the scan the card offers", () => {
   async function offered(url: string, tabId = 7) {
     const net = installFetch();

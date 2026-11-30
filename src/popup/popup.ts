@@ -32,6 +32,8 @@ import {
 } from "../lib/format";
 import { ConnectPill } from "./components/connect-pill";
 import { TermsNotice } from "./components/terms-notice";
+import { ConsentNotice, LegalLinks } from "./components/consent-notice";
+import { giveConsent, isCurrentConsent } from "../lib/consent";
 import { ScanButton } from "./components/scan-button";
 import { DEFAULT_SETTINGS } from "../lib/types";
 import { tierForScore } from "../lib/badge";
@@ -83,6 +85,7 @@ interface State {
   me: AuthMe | null;
   connectionFailed: boolean;
   termsRequired: boolean;
+  consented: boolean;
   isScanning: boolean;
   result: ScanResult | null;
   resultIsStale: boolean;
@@ -121,6 +124,7 @@ const state: State = {
   me: null,
   connectionFailed: false,
   termsRequired: false,
+  consented: false,
   isScanning: false,
   result: null,
   resultIsStale: false,
@@ -179,16 +183,20 @@ function App(): TemplateResult {
       onOpenOptions: openOptions,
     })}
     ${state.termsRequired ? TermsNotice() : null}
-    ${ScanButton({
-      url: state.url,
-      isScanning: state.isScanning,
-      isAuthed: !!state.me,
-      mode: state.mode,
-      families: state.settings.families,
-      onScan: () => triggerScan(),
-      onModeChange: setMode,
-      onCopyUrl: copyUrl,
-    })}
+    ${
+      state.consented
+        ? ScanButton({
+            url: state.url,
+            isScanning: state.isScanning,
+            isAuthed: !!state.me,
+            mode: state.mode,
+            families: state.settings.families,
+            onScan: () => triggerScan(),
+            onModeChange: setMode,
+            onCopyUrl: copyUrl,
+          })
+        : ConsentNotice(agree)
+    }
     <!-- Below the scan button, not above it. Two account read-outs (who you
          are, how much quota is left) used to occupy the top of a popup whose
          job is "scan this page", pushing the one control that matters into
@@ -308,8 +316,15 @@ function App(): TemplateResult {
           Settings
         </button>
       </div>
+      ${LegalLinks()}
     </div>
   `;
+}
+
+async function agree() {
+  await giveConsent();
+  state.consented = true;
+  scheduleRender();
 }
 
 /**
@@ -1251,6 +1266,7 @@ async function openHistoryDetail(id: string) {
 async function init() {
   const storage = await loadAll();
   state.settings = storage.settings;
+  state.consented = isCurrentConsent(storage.consent);
   // Popup's own toggle starts from the configured default rather than
   // always "quick" - a user who sets "Deep" as their default scan mode in
   // Options otherwise had no way to see that reflected here; the toggle

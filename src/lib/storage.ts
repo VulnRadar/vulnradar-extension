@@ -75,8 +75,15 @@ export interface OfferedScan {
   readonly offeredAt: number;
 }
 
+/** The agreement taken before any page address is sent. See lib/consent.ts. */
+export interface ConsentRecord {
+  readonly version: number;
+  readonly acceptedAt: number;
+}
+
 export interface StorageShape {
   schemaVersion: number;
+  consent: ConsentRecord | null;
   auth: AuthState | null;
   settings: Settings;
   historyCache: ScanHistoryRow[];
@@ -159,6 +166,7 @@ export interface StorageShape {
 
 export const DEFAULT: StorageShape = {
   schemaVersion: STORAGE_SCHEMA_VERSION,
+  consent: null,
   auth: null,
   settings: DEFAULT_SETTINGS,
   historyCache: [],

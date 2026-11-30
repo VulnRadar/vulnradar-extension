@@ -20,7 +20,7 @@
   };
   // Only the theme is set, so everything else shows the shipped defaults.
   // No rateLimitInfo, so no quota figures appear.
-  const store = { schemaVersion: 99, auth: { apiKey: "vr_live_" + "0".repeat(64), me }, settings: { theme: "dark" }, lastResult: result, historyCache: [], historyFetchedAt: Date.now() };
+  const store = { schemaVersion: 99, consent: { version: 1, acceptedAt: 0 }, auth: { apiKey: "vr_live_" + "0".repeat(64), me }, settings: { theme: "dark" }, lastResult: result, historyCache: [], historyFetchedAt: Date.now() };
   const listeners = [];
   const event = { addListener() {}, removeListener() {} };
   const pick = (keys) => Object.fromEntries([].concat(keys).filter((k) => k in store).map((k) => [k, store[k]]));

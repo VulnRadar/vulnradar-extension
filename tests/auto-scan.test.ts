@@ -253,6 +253,16 @@ describe("runScan: what an unattended scan may ask for", () => {
     families: { ...DEFAULT_SETTINGS.families, "active-probes": true },
   };
 
+  it("sends nothing before the scanning rules are agreed to", async () => {
+    seedAuth();
+    delete storageData.consent;
+    const net = installFetch();
+    await expect(
+      runScan({ url: "https://example.com/a", settings: ON }),
+    ).rejects.toThrow(/Agree to the scanning rules/);
+    expect(net.scans()).toHaveLength(0);
+  });
+
   async function bodyOf(unattended: boolean) {
     seedAuth();
     const net = installFetch();
