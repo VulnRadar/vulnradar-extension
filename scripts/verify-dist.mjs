@@ -15,6 +15,7 @@
 //    at run time and keeps it in the browser's storage; one in the bundle is
 //    a key published to every user and to both stores.
 // 6. Each store zip is under the size budget in the allowlist.
+// 7. No built script assigns innerHTML.
 //
 // Exits 1 with every problem listed, not the first. No dependencies.
 
@@ -123,6 +124,15 @@ for (const target of ["chrome", "firefox"]) {
       problems.push(
         `${label}: the CSP's script-src names the remote origin ${source}.`,
       );
+    }
+  }
+
+  // Mozilla's linter reports an innerHTML assignment. The one there was came
+  // from lit-html, which scripts/lit-template-parser.mjs changes in the build.
+  for (const file of walk(dist)) {
+    if (!file.endsWith(".js")) continue;
+    if (/\.innerHTML\s*=(?!=)/.test(readFileSync(join(dist, file), "utf8"))) {
+      problems.push(`${label}/${file} assigns innerHTML.`);
     }
   }
 

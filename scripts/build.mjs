@@ -21,6 +21,7 @@ import { existsSync } from "node:fs";
 import { build } from "vite";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { litTemplateParser } from "./lit-template-parser.mjs";
 import { normalizeApiHost, resolveManifest } from "./manifest.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -73,6 +74,7 @@ for (const [name, entry] of [
     root: srcDir,
     configFile: false,
     define: API_HOST_DEFINE,
+    plugins: [litTemplateParser()],
     resolve: {
       alias: {
         "@": resolve(srcDir, "lib"),
