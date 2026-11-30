@@ -2,6 +2,17 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.2.5] - 2026-11-29
+
+### Changed
+
+- The packages no longer assign innerHTML, which Mozilla's add-on checker warned about. The assignment was inside the bundled lit-html library, whose templates are now parsed another way. Nothing looks or behaves differently.
+
+### Publishing
+
+- Upload the Chrome and Firefox packages to the stores by hand, and give Firefox the source package.
+- To roll back, release the earlier code again under a higher version number.
+
 ## [0.2.4] - 2026-11-29
 
 ### Changed
