@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { reset, storageData } from "./_polyfill-fake";
-import { API_KEY, installFetch } from "./_helpers";
+import { API_KEY, installFetch, seedAuth } from "./_helpers";
 
 vi.mock("webextension-polyfill", async () => ({
   default: (await import("./_polyfill-fake")).fake,
@@ -43,6 +43,7 @@ const KNOWN_EXACT: ReputationResponse = {
 
 describe("the Site Alerts lookup request", () => {
   it("sends the host and the address without query or fragment", async () => {
+    seedAuth();
     const net = installFetch();
     const rep = await checkReputation(
       API_KEY,
@@ -77,7 +78,16 @@ describe("the Site Alerts lookup request", () => {
     expect(net.reputation()[0]!.url.searchParams.has("url")).toBe(false);
   });
 
+  it("makes no request before the scanning rules are agreed to", async () => {
+    const net = installFetch();
+    expect(await checkReputation(API_KEY, "example.com")).toBeNull();
+    storageData.consent = { version: 0, acceptedAt: 0 };
+    expect(await checkReputation(API_KEY, "example.com")).toBeNull();
+    expect(net.reputation()).toHaveLength(0);
+  });
+
   it("makes no request at all for a host that is not public", async () => {
+    seedAuth();
     const net = installFetch();
     for (const host of [
       "localhost",

@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 
 import { storageData } from "./_polyfill-fake";
+import { CONSENT_VERSION } from "../src/lib/consent";
 
 /** A well-formed API key, as the extension's own pattern requires. */
 export const API_KEY = `vr_live_${"a".repeat(64)}`;
@@ -51,6 +52,7 @@ export function scanResult(url: string, withFinding = false) {
 
 export function seedAuth(): void {
   storageData.auth = { apiKey: API_KEY, me: ME };
+  storageData.consent = { version: CONSENT_VERSION, acceptedAt: 0 };
 }
 
 export interface FetchCall {

@@ -32,7 +32,10 @@ import { applyTheme, watchSystemTheme } from "../lib/theme";
 import { CATEGORIES } from "../lib/categories";
 import { planLabel } from "../lib/plans";
 import { VULNRADAR } from "../lib/constants";
+import type { ConsentRecord } from "../lib/storage";
 import { TermsNotice } from "../popup/components/terms-notice";
+import { ConsentNotice, LegalLinks } from "../popup/components/consent-notice";
+import { giveConsent, isCurrentConsent } from "../lib/consent";
 import { api } from "../lib/api";
 import {
   DEFAULT_SETTINGS,
@@ -82,6 +85,8 @@ let showApiKey = false;
 let authConnectionFailed = false;
 // True while the saved key is refused until new terms are accepted.
 let authTermsRequired = false;
+// True once loaded unless the scanning rules were agreed to (lib/consent.ts).
+let consentNeeded = false;
 let testStatus:
   | { kind: "idle" }
   | { kind: "loading" }
@@ -509,6 +514,7 @@ function App(): TemplateResult {
       )}
     </nav>
     <div class="content" ?inert=${blocked}>
+      ${consentNeeded ? ConsentNotice(() => void giveConsent()) : null}
       ${SectionAuth()} ${SectionAutoScan()} ${SectionFamilies()}
       ${SectionProbes()} ${SectionSiteAlerts()} ${SectionNotifications()}
       ${SectionAppearance()} ${SectionPrivacy()}
@@ -1526,7 +1532,8 @@ function SectionPrivacy(): TemplateResult {
         <code>extension storage</code> on this device so the popup can show
         recent scans without re-querying. They are never synced across devices.
         Nothing is sent to any other origin. The extension has no analytics, no
-        telemetry, no third-party scripts. <br /><br />
+        telemetry, no third-party scripts. It does not run in private windows.
+        <br /><br />
         <strong>What runs on the pages you visit.</strong> A small script loads
         on every web page (http and https only) so it can show the site alert
         card and the scan status badge. It also checks, on this device only,
@@ -1539,6 +1546,7 @@ function SectionPrivacy(): TemplateResult {
         only to keep a long scan alive in the background. Storage, for your key,
         settings and the cache above.
       </div>
+      ${LegalLinks()}
       <div class="row">
         <div class="row-label">
           <div class="title">Clear local cache</div>
@@ -1583,6 +1591,7 @@ async function init() {
   const storage = await loadAll();
   settings = storage.settings;
   currentAuth = storage.auth ?? null;
+  consentNeeded = !isCurrentConsent(storage.consent);
   await reloadLists();
   applyTheme(settings.theme);
   // This page is one of three writers to these keys: the background refreshes
@@ -1595,6 +1604,11 @@ async function init() {
         (changes.settings.newValue as Settings | undefined) ?? null,
       );
       applyTheme(settings.theme);
+    }
+    if (changes.consent) {
+      consentNeeded = !isCurrentConsent(
+        changes.consent.newValue as ConsentRecord | undefined,
+      );
     }
     if (changes.auth) {
       currentAuth = (changes.auth.newValue as AuthState | undefined) ?? null;

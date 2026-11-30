@@ -21,6 +21,7 @@ import { get, set, update } from "./storage";
 import type { CachedReputation, LastShownReputation } from "./storage";
 import { SHOWN_SUPPRESS_MS, SNOOZE_DURATION_MS, VULNRADAR } from "./constants";
 import { isPublicHostname } from "./lookup-url";
+import { hasConsent } from "./consent";
 import { shouldAutoScanPolicy } from "./scan";
 import { isValidUrlPattern, matchesUrlPattern } from "./url-patterns";
 import type { ReputationResponse, ScanResult, Settings } from "./types";
@@ -227,6 +228,7 @@ export async function checkReputation(
   // could only spend a unit of the hourly budget and tell the server which
   // private address the user was visiting.
   if (!isPublicHostname(host)) return null;
+  if (!(await hasConsent())) return null;
   try {
     const res = await api.reputation(apiKey, host, url);
     return res.body;

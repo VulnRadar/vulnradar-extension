@@ -1345,3 +1345,50 @@ select:focus-visible,
   color: var(--vr-text-muted);
   margin-top: 2px;
 }
+
+/* The one-time agreement and the policy links (popup, Options, welcome). */
+.consent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--vr-input);
+  border-radius: var(--vr-radius);
+  background: var(--vr-card);
+  color: var(--vr-text);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.consent h2 {
+  margin: 0;
+  font-size: 13px;
+}
+.consent p {
+  margin: 0;
+}
+.consent a,
+.legal-links a {
+  color: var(--vr-primary-text);
+  text-decoration: underline;
+}
+.consent-agree {
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--vr-radius-sm);
+  background: var(--vr-primary);
+  color: var(--vr-primary-fg);
+  font-family: var(--vr-font);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.consent-agree:hover {
+  filter: brightness(1.08);
+}
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+}
