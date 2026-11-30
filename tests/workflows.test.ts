@@ -57,7 +57,7 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
 
   // Any spelling of an install, anywhere on a line, with flags before it.
   const NPM_INSTALL =
-    /\bnpm\s+(?:--?\S+(?:\s+[^-\s]\S*)?\s+)*(?:ci|clean-install|ic|install-clean|install|i|add)(?![\w-])/;
+    /\bnpm\s+(?:-\S+(?:\s+[^-\s]\S*)?\s+)*(?:ci|clean-install|ic|install-clean|install|i|add)(?![\w-])/;
 
   it("recognise an install however it is written", () => {
     for (const line of [
@@ -69,7 +69,13 @@ describe.skipIf(!HAS_GITHUB)("workflows", () => {
     ]) {
       expect(line).toMatch(NPM_INSTALL);
     }
-    for (const line of ["npm audit signatures", "npm run build", "npm test"]) {
+    for (const line of [
+      "npm audit signatures",
+      "npm run build",
+      "npm test",
+      // Hangs if a flag can be matched in more than one way.
+      `npm ${"--a ".repeat(40)}x`,
+    ]) {
       expect(line).not.toMatch(NPM_INSTALL);
     }
   });
