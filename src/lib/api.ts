@@ -69,6 +69,16 @@ export function isTermsRefusal(err: unknown): boolean {
   );
 }
 
+/**
+ * Every scan the extension starts is private. A request that does not say so
+ * takes the account's default, which publishes the findings on the host's
+ * public page, and these are pages someone is browsing, some scanned without a
+ * click. Set last, so nothing a caller passes can override it.
+ */
+function privateScan<T extends ScanRequest>(body: T) {
+  return { ...body, isPublic: false } as const;
+}
+
 /** For an error response with no message of its own, e.g. a proxy's 502 page. */
 export function apiErrorFallback(status: number): string {
   return status >= 500
@@ -280,7 +290,7 @@ export const api = {
     call<ScanJobStarted>(
       "POST",
       "/api/v3/scan",
-      body,
+      privateScan(body),
       apiKey,
       undefined,
       VULNRADAR.apiTimeoutMs,
@@ -296,7 +306,7 @@ export const api = {
     call<ScanJobStarted>(
       "POST",
       "/api/v3/scan/crawl",
-      body,
+      privateScan(body),
       apiKey,
       undefined,
       VULNRADAR.apiTimeoutMs,

@@ -2,12 +2,36 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.2.3] - Unreleased
+## [0.2.5] - 2026-11-29
+
+### Changed
+
+- The packages no longer assign innerHTML, which Mozilla's add-on checker warned about. The assignment was inside the bundled lit-html library, whose templates are now parsed another way. Nothing looks or behaves differently.
+
+### Publishing
+
+- Upload the Chrome and Firefox packages to the stores by hand, and give Firefox the source package.
+- To roll back, release the earlier code again under a higher version number.
+
+## [0.2.4] - 2026-11-29
+
+### Changed
+
+- Auto-scan skips the sites of the major search engines, every page on their domains included, so it no longer sends searches made there. A scan you start yourself still sends the address as it is.
+- Firefox now declares everything the extension sends: besides browsing activity, your API key (authentication information), the address of a link you scan from the right-click menu (website content) and, when you scan a search results page yourself, what you searched for (search terms). Firefox asks you to accept this when it updates.
+
+### Publishing
+
+- Upload the Chrome and Firefox packages to the stores by hand, and give Firefox the source package.
+- To roll back, release the earlier code again under a higher version number.
+
+## [0.2.3] - 2026-11-29
 
 Includes the changes made as 0.2.2, which was not released.
 
 ### Security
 
+- Scans started from the extension are private. They used to follow the account's default, which publishes a scan's findings on the site's public page, automatic scans included. They no longer count toward Site Alerts or that page.
 - Site Alerts sends only the hostname and the address without its query string or fragment, and nothing at all for private windows, local names or IP addresses. It used to send each tab's full address, which can carry a password reset or sign-in link.
 - The background accepts a message only from the extension's own pages or content script, and only in the shape it expects. The buttons on the page card answer real clicks only, so a page's script cannot press them.
 - Auto-scan drops the fragment, skips private addresses and any address naming a token, key, session, code or similar in its query (including `apikey`, `sessionid` and `jwt`), never runs active probing or the port sweep, and waits per site between scans.
@@ -26,6 +50,11 @@ Includes the changes made as 0.2.2, which was not released.
 - A refusal that is not about the key, such as new terms waiting to be accepted, no longer deletes the saved API key. The popup and Options ask you to accept the new terms, with a link.
 - A scan offered on the page card stays usable for a day.
 - Cached results for pages with `@` in the path are no longer deleted, and a new profile records its storage version.
+
+### Publishing
+
+- Upload the Chrome and Firefox packages to the stores by hand, and give Firefox the source package.
+- To roll back, release the earlier code again under a higher version number.
 
 ## [0.2.1] - 2026-09-07
 

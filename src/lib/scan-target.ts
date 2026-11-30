@@ -2,6 +2,7 @@
 // search-engine detection in the main repo's lib/scanner/scan-target-classify.ts
 // (kept as a small copy because the extension is a separate build). The popup
 // warns before scanning one of these, but never blocks -- the user can proceed.
+// Auto-scan skips them.
 
 const SEARCH_ENGINE_HOSTS = [
   "google.",

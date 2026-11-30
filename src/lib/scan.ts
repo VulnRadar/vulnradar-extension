@@ -22,6 +22,7 @@ import {
   isPublicHostname,
   withoutFragment,
 } from "./lookup-url";
+import { classifyScanTarget } from "./scan-target";
 import { DEFAULT_SETTINGS } from "./types";
 import type {
   RateLimitInfo,
@@ -105,6 +106,9 @@ export function shouldAutoScanPolicy(
   // reads as a credential. A scan stores its URL in the account's history.
   if (!isPublicHostname(host)) return "Skipped (private address)";
   if (carriesCredential(url)) return "Skipped (address carries a credential)";
+  // A results page's address holds what was searched for, which is not sent
+  // unless you ask for that scan.
+  if (!classifyScanTarget(url).scannable) return "Skipped (search engine)";
 
   // Never the fragment: it does not reach a server, so a rule written against
   // the address should not be able to match on it either.

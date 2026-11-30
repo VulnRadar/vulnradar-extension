@@ -36,9 +36,11 @@ Scan the site you are on for security problems, from the browser toolbar. Powere
 Requests go to `https://vulnradar.dev/api/v3/*`, or to the instance you build for, with your API key as a Bearer token. Two kinds of request are made without you clicking anything:
 
 - **Site Alerts** (on by default): for each public page you open, at most once every 45 seconds per site, the hostname and the page's address **without its query string or fragment**. It reads existing scans only; nothing is scanned or stored. No request is made in a private window, or for `localhost`, an IP address, or a name ending in `.localhost`, `.local`, `.internal`, `.lan`, `.test` or `.home.arpa`, or with no dot at all.
-- **Auto-scan** (off by default): the page address without its fragment. An automatic scan skips private windows, the same private addresses, and any address with a token, code, key, secret, signature, OTP, reset or session in its query string, and it never runs active probing or the port sweep, whatever Options says. It runs at most once per site per cooldown (6 hours unless you change it) and at most once per throttle interval across all sites.
+- **Auto-scan** (off by default): the page address without its fragment. An automatic scan skips private windows, the sites of the major search engines (so it does not send searches made there), the same private addresses, and any address with a token, code, key, secret, signature, OTP, reset or session in its query string, and it never runs active probing or the port sweep, whatever Options says. It runs at most once per site per cooldown (6 hours unless you change it) and at most once per throttle interval across all sites.
 
 A scan you start yourself (the popup, the right-click menu, the card's "Scan this site") sends the address you scan.
+
+Every scan the extension starts is sent as private, so its findings are not published on the site's public page on vulnradar.dev, whatever your account's default is. Such a scan does not count toward what Site Alerts shows other people, and once your own saved result expires, the card on that site falls back to public scans. The extension cannot publish a scan; do that on the website.
 
 ## Permissions
 
@@ -110,6 +112,8 @@ Please report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes
 
 ## License
 
-[GPL-3.0](LICENSE). Both store packages carry the license and the notices in [THIRD-PARTY.md](THIRD-PARTY.md) for the MPL-2.0 (`webextension-polyfill`) and BSD-3-Clause (`lit-html`) code built into them.
+Copyright (C) 2026 the VulnRadar authors. Licensed under the [GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`). The VulnRadar name and logo are not covered by this license.
+
+Both store packages carry the license and the notices in [THIRD-PARTY.md](THIRD-PARTY.md) for the MPL-2.0 (`webextension-polyfill`) and BSD-3-Clause (`lit-html`) code built into them.
 
 Made by [RejectModders](https://github.com/RejectModders). Hosted by [WSLATL](https://wslatl.com).
