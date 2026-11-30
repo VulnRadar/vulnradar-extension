@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Store image 5: notification</title>
+    <link rel="stylesheet" href="store.css">
+    <style>
+      .toast { position: absolute; right: 40px; bottom: 44px; width: 480px; display: flex; gap: 18px; padding: 24px; border: 1px solid #3a4358; border-radius: 14px; background: #232a3a; box-shadow: 0 24px 70px rgb(0 0 0 / 70%); }
+      .toast img { width: 48px; height: 48px; }
+      .toast h2 { margin-bottom: 6px; font-size: 18px; font-weight: 600; }
+      .toast p { font-size: 15px; color: #b4bdd0; }
+    </style>
+  </head>
+  <body>
+    <section class="copy">
+      <div class="brand"><img src="/icons/icon-128.png" alt="">VULNRADAR</div>
+      <h1>Runs in the background. <em>Tells you when it's done.</em></h1>
+      <p class="lead">Scan a link, or turn on auto-scan, and a desktop notification can tell you when the scan finishes, with the finding count in the alert.</p>
+      <p class="note"><b>Choose the severity</b> worth a notification, or turn notifications off.</p>
+    </section>
+    <div class="window">
+      <div class="bar"><i></i><i></i><i></i><div class="address">shop.example.com</div><div class="ext"><img src="/icons/icon-48.png" alt=""></div></div>
+      <div class="skeleton"><span class="head"></span><span style="width:88%"></span><span style="width:80%"></span><span style="width:84%"></span><span class="block"></span><span style="width:92%"></span><span style="width:76%"></span><span style="width:64%"></span></div>
+    </div>
+    <div class="toast"><img src="/icons/icon-128.png" alt=""><div><h2>VulnRadar: 3 findings on shop.example.com</h2><p>Missing Content-Security-Policy header +2 more</p></div></div>
+  </body>
+</html>

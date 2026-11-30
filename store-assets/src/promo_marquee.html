@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Marquee promo tile</title>
+    <link rel="stylesheet" href="store.css">
+    <style>
+      body { width: 1400px; height: 560px; }
+      section { position: absolute; left: 110px; top: 0; height: 560px; display: flex; flex-direction: column; justify-content: center; }
+      .name { display: flex; align-items: center; gap: 28px; }
+      .name img { width: 128px; height: 128px; }
+      h1 { margin: 0; font-size: 92px; }
+      p { margin-top: 34px; font-size: 36px; color: #b4bdd0; }
+      iframe { position: absolute; right: 110px; top: 34px; width: 360px; height: 492px; border: 1px solid #333c52; border-radius: 14px; box-shadow: 0 30px 80px rgb(0 0 0 / 65%); }
+    </style>
+  </head>
+  <body>
+    <section>
+      <div class="name"><img src="/favicon.svg" alt=""><h1>VulnRadar</h1></div>
+      <p>Scan the page you're on for security issues.</p>
+    </section>
+    <iframe src="/popup.html" title="VulnRadar popup"></iframe>
+  </body>
+</html>

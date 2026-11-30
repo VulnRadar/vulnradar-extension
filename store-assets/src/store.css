@@ -1,0 +1,36 @@
+/* Shared look for the five 1280x800 store images. System fonts only. */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  width: 1280px; height: 800px; overflow: hidden; position: relative;
+  font-family: "Segoe UI", system-ui, sans-serif; color: #eef2f8;
+  background: radial-gradient(900px 600px at 95% 0%, #1a2742 0%, transparent 60%), #0b0e17;
+}
+body.flip { background: radial-gradient(900px 600px at 0% 100%, #1a2742 0%, transparent 60%), #0b0e17; }
+
+.copy { position: absolute; left: 68px; top: 0; width: 372px; height: 800px; display: flex; flex-direction: column; justify-content: center; }
+.flip .copy { left: 840px; }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: 34px; font-size: 15px; font-weight: 700; letter-spacing: 2px; color: #8b95a9; }
+.brand img { width: 30px; height: 30px; }
+h1 { font-size: 42px; line-height: 1.18; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 26px; }
+h1 em { display: block; font-style: normal; color: #60a5fa; }
+.lead { font-size: 19px; line-height: 1.6; color: #9aa4b8; }
+.note { margin-top: 34px; padding-top: 24px; border-top: 1px solid #232a3b; font: 14px/1.7 Consolas, monospace; color: #7d879b; }
+.note b { color: #eef2f8; }
+
+.window { position: absolute; left: 480px; top: 68px; width: 740px; height: 664px; overflow: hidden; border-radius: 16px; border: 1px solid #262d3f; background: #141824; box-shadow: 0 40px 90px rgb(0 0 0 / 55%); }
+.flip .window { left: 60px; }
+.bar { display: flex; align-items: center; gap: 9px; height: 56px; padding: 0 18px; background: #1a1f2d; border-bottom: 1px solid #262d3f; }
+.bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+.bar i:nth-child(2) { background: #febc2e; }
+.bar i:nth-child(3) { background: #28c840; }
+.address { flex: 1; margin-left: 18px; padding: 8px 16px; border-radius: 9px; background: #10141f; font: 13px Consolas, monospace; color: #9aa4b8; }
+.ext { padding: 5px; margin-left: 6px; border: 1px solid #60a5fa; border-radius: 9px; background: #10141f; }
+.ext img { display: block; width: 22px; height: 22px; }
+.tab { margin-left: 22px; align-self: flex-end; display: flex; align-items: center; gap: 9px; padding: 10px 18px; border-radius: 10px 10px 0 0; background: #10141f; font-size: 13px; color: #c5cddd; }
+.tab img { width: 16px; height: 16px; }
+
+iframe { display: block; border: 0; color-scheme: dark; }
+.skeleton { padding: 36px 30px; }
+.skeleton span { display: block; height: 11px; margin-bottom: 15px; border-radius: 6px; background: #1f2535; }
+.skeleton .head { width: 46%; height: 22px; margin-bottom: 30px; }
+.skeleton .block { height: 140px; margin: 18px 0 30px; border-radius: 12px; }
