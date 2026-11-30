@@ -38,6 +38,7 @@ function themeBlock(theme, indent) {
     `--vr-warning: ${t.warning};`,
     `--vr-danger: ${t.danger};`,
     `--vr-info: ${t.info};`,
+    `--vr-shadow-overlay: ${t.shadowOverlay};`,
     ...SEVERITY_KEYS.map((k) => `--vr-sev-${k}: ${t.severity[k]};`),
     ...SEVERITY_KEYS.map((k) => `--vr-sev-${k}-text: ${t.severityText[k]};`),
   ]
@@ -50,10 +51,17 @@ function metricsBlock(indent) {
   return [
     `--vr-radius: ${m.radius};`,
     `--vr-radius-sm: ${m.radiusSm};`,
+    `--vr-radius-lg: ${m.radiusLg};`,
     `--vr-radius-pill: ${m.radiusPill};`,
     `--vr-font: ${m.font};`,
     `--vr-mono: ${m.mono};`,
+    `--vr-text-xs: ${m.textXs};`,
+    `--vr-text-sm: ${m.textSm};`,
+    `--vr-text-md: ${m.textMd};`,
+    `--vr-text-lg: ${m.textLg};`,
     `--vr-shadow: ${m.shadow};`,
+    `--vr-shadow-thumb: ${m.shadowThumb};`,
+    `--vr-scrim: ${m.scrim};`,
   ]
     .map((line) => indent + line)
     .join("\n");

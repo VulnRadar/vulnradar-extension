@@ -12,6 +12,7 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 ### Changed
 
 - The extension no longer runs in private windows, so nothing from them is stored on the device.
+- Refreshed the popup, settings, welcome page and site alert card, and fixed centred settings headings, wrapped popup footer buttons and a left-pinned full-tab view.
 
 ### Fixed
 

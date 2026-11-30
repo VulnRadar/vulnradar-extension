@@ -266,8 +266,35 @@ function pairsFor(theme: "light" | "dark"): Pair[] {
   text("card score ring numeral, unsafe", t.severity.critical, t.bg);
   text("card score ring numeral, caution", t.severity.medium, t.bg);
   text("card score ring numeral, safe", t.success, t.bg);
-  text("card mute-row buttons", t.textMuted, t.card);
+  text("card mute-row buttons, on the footer row", t.textMuted, t.mutedBg);
+  text("card mute-row button, hovered", t.text, t.card);
   text("card primary button label", t.primaryFg, t.primary);
+
+  // ---- the popup's verdict tile: score, risk word and "out of 10" on a 10%
+  // tint of the verdict's own hue over the result card
+  const tiles = [
+    ...SEVERITIES.map((k) => [k, t.severity[k], t.severityText[k]] as const),
+    ["clean", t.success, t.success] as const,
+  ];
+  for (const [key, hue, label] of tiles) {
+    const tile = tint(hue, 10, t.card);
+    text(`verdict tile "${key}", score and risk word`, label, tile);
+    text(`verdict tile "${key}", "out of 10"`, t.textMuted, tile);
+  }
+
+  // ---- footers, choice states and history rows
+  text("result footer link on the muted footer", t.primaryText, t.mutedBg);
+  text(
+    "active scan-mode segment on its 12% tint over the track",
+    t.primaryText,
+    tint(t.primary, 12, t.bg),
+  );
+  const chosen = tint(t.primary, 8, t.card);
+  text("selected choice card, name", t.text, chosen);
+  text("selected choice card, description", t.textMuted, chosen);
+  nonText("selected choice card edge on its tint", t.primaryText, chosen);
+  text("history trend on a history card, improved", t.success, t.card);
+  text("history trend on a history card, worse", t.danger, t.card);
 
   // ---- SC 1.4.11: control edges and states
   nonText("control edge on the page", t.input, t.bg);
@@ -283,13 +310,17 @@ function pairsFor(theme: "light" | "dark"): Pair[] {
   nonText("focus ring on a card", t.primaryText, t.card);
   nonText("focus ring on a muted surface", t.primaryText, t.mutedBg);
   nonText("rate-limit bar fill against its track", t.primaryText, t.border);
+  nonText("rate-limit bar fill, nearly used up", t.warning, t.border);
+  nonText("rate-limit bar fill, used up", t.danger, t.border);
+  nonText("disconnected rail on a card", t.danger, t.card);
+  nonText("card spinner arc against its track", t.primaryText, t.border);
   nonText("card verdict rail, safe", t.success, t.card);
   nonText("card verdict rail, caution", t.warning, t.card);
   nonText("card verdict rail, unsafe", t.danger, t.card);
   // The conic-gradient arc against the unfilled remainder of the ring.
-  nonText("card score ring arc, unsafe", t.severity.critical, t.mutedBg);
-  nonText("card score ring arc, caution", t.severity.medium, t.mutedBg);
-  nonText("card score ring arc, safe", t.success, t.mutedBg);
+  nonText("card score ring arc, unsafe", t.severity.critical, t.border);
+  nonText("card score ring arc, caution", t.severity.medium, t.border);
+  nonText("card score ring arc, safe", t.success, t.border);
 
   return out;
 }
