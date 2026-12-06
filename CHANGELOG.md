@@ -11,12 +11,17 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 
 ### Changed
 
+- Scans you start no longer send the part of an address after # or a user name and password in it.
+- A page whose address holds a secret in its path (a password-reset or magic link) is looked up by its host only, and auto-scan skips it.
+- The auto-scan whitelist matches a host name such as staging.example.com against the site and its subdomains, not against any address that contains it.
+- A build for a self-hosted instance accepts http only for local addresses, so the API key does not travel unencrypted.
 - The extension no longer runs in private windows, so nothing from them is stored on the device.
 - Refreshed the popup, settings, welcome page and site alert card, and fixed centred settings headings, wrapped popup footer buttons and a left-pinned full-tab view.
 
 ### Fixed
 
 - The packaged notices now include the full licence texts for lit-html, the Lucide radar icon the extension's icon is built on, and the bundler's helper code.
+- Signing out, or a key the server rejects, now also removes the scan history, results and Site Alerts lookups stored on this device. A key for a different account no longer inherits the first account's data, and a scan that finishes after you sign out is not saved.
 
 ## [0.2.5] - 2026-11-29
 

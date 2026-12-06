@@ -122,6 +122,32 @@ describe("the router refuses what the sender may not send", () => {
     expect(await deliver(router, "scan:url", POPUP)).toBeUndefined();
   });
 
+  it("a popup scan that finishes after sign-out leaves nothing on the device", async () => {
+    seedAuth();
+    installFetch();
+    const inner = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
+      const answer = await inner(input, init);
+      if (String(input).includes("/scan/status/")) delete storageData.auth;
+      return answer;
+    });
+    const router = await boot();
+    const out = (await deliver(
+      router,
+      { kind: "scan:url", url: "https://example.com/p" },
+      POPUP,
+    )) as { ok: boolean };
+    expect(out.ok).toBe(false);
+    for (const key of [
+      "lastScanCompletion",
+      "lastResult",
+      "historyCache",
+      "scanInProgress",
+    ]) {
+      expect(storageData[key] ?? null, key).toBeNull();
+    }
+  });
+
   it("starts a scan for the popup and records it", async () => {
     seedAuth();
     const net = installFetch();

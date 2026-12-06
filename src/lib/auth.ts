@@ -7,7 +7,7 @@
 
 import { VULNRADAR } from "./constants";
 import { api, isAuthRejection, isTermsRefusal } from "./api";
-import { get, set, remove } from "./storage";
+import { get, getApiKey, set, remove, clearDerivedCaches } from "./storage";
 import type { AuthMe } from "./types";
 
 export function looksLikeApiKey(input: string): boolean {
@@ -21,13 +21,21 @@ export async function pasteKey(rawKey: string): Promise<AuthMe> {
       `That doesn't look like a VulnRadar API key. Expected format: vr_live_ followed by 64 hex characters.`,
     );
   }
+  const previous = await get("auth");
   const result = await api.me(key);
+  // Another account must not inherit the first one's history and results. No
+  // previous account counts too: someone who signed out on an older version
+  // still has the old account's data on the device.
+  if (!previous || previous.me.userId !== result.body.userId) {
+    await clearDerivedCaches();
+  }
   await set("auth", { apiKey: key, me: result.body });
   return result.body;
 }
 
 export async function clear(): Promise<void> {
   await remove("auth");
+  await clearDerivedCaches();
 }
 
 export interface RefreshMeResult {
@@ -62,11 +70,15 @@ export async function refreshMe(): Promise<RefreshMeResult> {
   if (!auth) return { ...none, me: null };
   try {
     const result = await api.me(auth.apiKey);
+    // Signed out, or another key saved, while this request was out: its answer
+    // is not this call's to write back.
+    if ((await getApiKey()) !== auth.apiKey) return { ...none, me: null };
     await set("auth", { apiKey: auth.apiKey, me: result.body });
     return { ...none, me: result.body };
   } catch (err) {
     if (isAuthRejection(err)) {
-      await clear();
+      // Only the key that was refused is removed, not one pasted since.
+      if ((await getApiKey()) === auth.apiKey) await clear();
       return { ...none, me: null };
     }
     if (isTermsRefusal(err)) {

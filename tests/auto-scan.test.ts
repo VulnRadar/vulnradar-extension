@@ -12,6 +12,7 @@ import {
   claimAutoScan,
   noteAutoScanRan,
   resetAutoScanClaims,
+  normalizeUrl,
   runScan,
   shouldAutoScanPolicy,
 } from "../src/lib/scan";
@@ -109,6 +110,90 @@ describe("shouldAutoScanPolicy", () => {
     );
   });
 
+  it("skips an address whose path holds a secret", () => {
+    expect(
+      shouldAutoScanPolicy(
+        "https://app.example.com/reset-password/Xk3jH9aLq2PzVb7NmRt5WcY8dE",
+        ON,
+      ),
+    ).toMatch(/credential/i);
+  });
+
+  it("matches a whitelisted host, not a string that merely contains it", () => {
+    const only = { ...ON, whitelist: ["staging.example.com"] };
+    for (const url of [
+      "https://staging.example.com/a",
+      "https://app.staging.example.com/",
+      "http://STAGING.example.com:8080/x?y=1",
+    ]) {
+      expect(shouldAutoScanPolicy(url, only), url).toBeNull();
+    }
+    for (const url of [
+      "https://staging.example.com.attacker.net/",
+      "https://attacker.net/?next=staging.example.com",
+      "https://attacker.net/staging.example.com",
+      "https://notstaging.example.com/",
+    ]) {
+      expect(shouldAutoScanPolicy(url, only), url).toMatch(/whitelist/);
+    }
+  });
+
+  it("compares a whitelisted host with a port or a path as an address, not as text", () => {
+    const port = { ...ON, whitelist: ["staging.example.com:8443"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com:8443/a", port),
+    ).toBeNull();
+    for (const url of [
+      "https://staging.example.com/a",
+      "https://evil.net/?x=staging.example.com:8443",
+    ]) {
+      expect(shouldAutoScanPolicy(url, port), url).toMatch(/whitelist/);
+    }
+    const path = { ...ON, whitelist: ["staging.example.com/app"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com/app/x", path),
+    ).toBeNull();
+    for (const url of [
+      "https://staging.example.com/other",
+      "https://evil.net/staging.example.com/app",
+    ]) {
+      expect(shouldAutoScanPolicy(url, path), url).toMatch(/whitelist/);
+    }
+    const under = { ...ON, whitelist: ["my_host.example.com"] };
+    expect(
+      shouldAutoScanPolicy("https://my_host.example.com/", under),
+    ).toBeNull();
+    expect(
+      shouldAutoScanPolicy("https://evil.net/?my_host.example.com", under),
+    ).toMatch(/whitelist/);
+  });
+
+  it("matches a whitelisted address with a scheme on that scheme and port only", () => {
+    const only = { ...ON, whitelist: ["https://staging.example.com"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com:8443/", only),
+    ).toMatch(/whitelist/);
+    expect(shouldAutoScanPolicy("http://staging.example.com/", only)).toMatch(
+      /whitelist/,
+    );
+  });
+
+  it("matches a whitelisted address as a prefix up to the end of the host", () => {
+    const only = { ...ON, whitelist: ["https://staging.example.com"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com/app?x=1", only),
+    ).toBeNull();
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com.attacker.net/", only),
+    ).toMatch(/whitelist/);
+    expect(
+      shouldAutoScanPolicy(
+        "https://attacker.net/?u=https://staging.example.com",
+        only,
+      ),
+    ).toMatch(/whitelist/);
+  });
+
   it("matches the blacklist as a case-insensitive substring, not a pattern", () => {
     const s = { ...ON, blacklist: ["Internal.Corp"] };
     expect(
@@ -119,6 +204,19 @@ describe("shouldAutoScanPolicy", () => {
     expect(
       shouldAutoScanPolicy("https://app.internal.corp.example/", star),
     ).toBeNull();
+  });
+});
+
+describe("normalizeUrl: what a scan you start sends", () => {
+  it("drops the fragment and any user name and password", () => {
+    expect(
+      normalizeUrl("http://user:pass@example.com:8080/p?a=1#access_token=ZZZ"),
+    ).toBe("http://example.com:8080/p?a=1");
+    expect(normalizeUrl("example.com/x#frag")).toBe("https://example.com/x");
+  });
+
+  it("still rejects what is not a web address", () => {
+    expect(() => normalizeUrl("")).toThrow();
   });
 });
 
@@ -252,6 +350,24 @@ describe("runScan: what an unattended scan may ask for", () => {
     portScan: true,
     families: { ...DEFAULT_SETTINGS.families, "active-probes": true },
   };
+
+  it("signing out while a scan runs keeps its result off the device", async () => {
+    seedAuth();
+    const net = installFetch();
+    const inner = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
+      const answer = await inner(input, init);
+      // The account is signed out between the scan starting and finishing.
+      if (String(input).includes("/scan/status/")) delete storageData.auth;
+      return answer;
+    });
+    await expect(
+      runScan({ url: "https://example.com/a", settings: ON }),
+    ).rejects.toThrow(/signed out/i);
+    expect(net.scans()).toHaveLength(1);
+    expect(storageData.historyCache).toBeUndefined();
+    expect(storageData.rateLimitInfo).toBeUndefined();
+  });
 
   it("sends nothing before the scanning rules are agreed to", async () => {
     seedAuth();
