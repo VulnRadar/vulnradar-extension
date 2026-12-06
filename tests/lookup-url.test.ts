@@ -150,6 +150,10 @@ describe("a path that holds a secret", () => {
     "https://app.example.com/reset-password/Xk3jH9aLq2PzVb7NmRt5WcY8dE",
     "https://app.example.com/invite/3f2504e0-4f89-41d3-9a0c-0305e82c3301",
     "https://app.example.com/verify/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b",
+    "https://app.example.com/reset/MQ/c4k8e1-9f86d081884c7d659a2feaa0c55ad015/",
+    "https://app.example.com/magic/k3j4h5g6f7d8s9a0q1w2e3r4t5y6",
+    "https://app.example.com/s/Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZg==.pdf",
+    "https://app.example.com/join/Ab3dEf6hIj9kLm2nOp5q",
     "https://app.example.com/login/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln",
   ];
 
@@ -170,6 +174,10 @@ describe("a path that holds a secret", () => {
       "https://example.com/blog/how-to-build-a-secure-browser-extension-in-2026",
       "https://example.com/docs/getting-started/installation-and-configuration",
       "https://example.com/users/12345/orders/987654321",
+      "https://en.wikipedia.org/wiki/COVID-19_pandemic_in_the_United_States",
+      "https://en.wikipedia.org/wiki/List_of_Boeing_737_MAX_orders",
+      "https://shop.example.com/product/B08N5WRWNW",
+      "https://video.example.com/v/dQw4w9WgXcQ",
     ]) {
       expect(lookupUrl(url), url).toBe(url);
       expect(carriesCredential(url), url).toBe(false);

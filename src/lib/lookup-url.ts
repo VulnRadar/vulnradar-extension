@@ -51,12 +51,14 @@ export function isPublicHostname(hostname: string): boolean {
 
 /**
  * True when one segment of a path looks like a secret rather than a name: a
- * UUID, a long hex string, a JWT, or a long mixed-case run of letters and
- * digits. Password-reset, magic-link, invite and share addresses put their
- * token here, where the query-string checks below never look.
+ * UUID, a JWT, or a piece of it (split at - _ . ~ + =) that is a long hex
+ * string or a long run of letters and digits with both in it. Password-reset,
+ * magic-link, invite and share addresses put their token here, where the
+ * query-string checks below never look.
  *
- * shortcut: a heuristic. A token under 24 characters, or an all-lowercase one,
- * is not caught; tighten it if a real link slips through.
+ * shortcut: a heuristic. A token shorter than 20 characters is not caught, and
+ * a 40-character commit hash is taken for one; tighten it if a real link slips
+ * through or a common page type is cut.
  */
 function isSecretSegment(segment: string): boolean {
   if (
@@ -66,14 +68,16 @@ function isSecretSegment(segment: string): boolean {
   ) {
     return true;
   }
-  if (/^[0-9a-f]{32,}$/i.test(segment)) return true;
   if (/^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(segment)) return true;
-  return (
-    /^[A-Za-z0-9_-]{24,}$/.test(segment) &&
-    /[a-z]/.test(segment) &&
-    /[A-Z]/.test(segment) &&
-    /\d/.test(segment)
-  );
+  return segment
+    .split(/[-_.~+=/]/)
+    .some(
+      (piece) =>
+        /^[0-9a-f]{32,}$/i.test(piece) ||
+        (/^[A-Za-z0-9]{20,}$/.test(piece) &&
+          /[A-Za-z]/.test(piece) &&
+          /\d/.test(piece)),
+    );
 }
 
 function pathHoldsSecret(pathname: string): boolean {

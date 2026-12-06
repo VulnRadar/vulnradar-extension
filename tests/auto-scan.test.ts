@@ -138,6 +138,46 @@ describe("shouldAutoScanPolicy", () => {
     }
   });
 
+  it("compares a whitelisted host with a port or a path as an address, not as text", () => {
+    const port = { ...ON, whitelist: ["staging.example.com:8443"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com:8443/a", port),
+    ).toBeNull();
+    for (const url of [
+      "https://staging.example.com/a",
+      "https://evil.net/?x=staging.example.com:8443",
+    ]) {
+      expect(shouldAutoScanPolicy(url, port), url).toMatch(/whitelist/);
+    }
+    const path = { ...ON, whitelist: ["staging.example.com/app"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com/app/x", path),
+    ).toBeNull();
+    for (const url of [
+      "https://staging.example.com/other",
+      "https://evil.net/staging.example.com/app",
+    ]) {
+      expect(shouldAutoScanPolicy(url, path), url).toMatch(/whitelist/);
+    }
+    const under = { ...ON, whitelist: ["my_host.example.com"] };
+    expect(
+      shouldAutoScanPolicy("https://my_host.example.com/", under),
+    ).toBeNull();
+    expect(
+      shouldAutoScanPolicy("https://evil.net/?my_host.example.com", under),
+    ).toMatch(/whitelist/);
+  });
+
+  it("matches a whitelisted address with a scheme on that scheme and port only", () => {
+    const only = { ...ON, whitelist: ["https://staging.example.com"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com:8443/", only),
+    ).toMatch(/whitelist/);
+    expect(shouldAutoScanPolicy("http://staging.example.com/", only)).toMatch(
+      /whitelist/,
+    );
+  });
+
   it("matches a whitelisted address as a prefix up to the end of the host", () => {
     const only = { ...ON, whitelist: ["https://staging.example.com"] };
     expect(

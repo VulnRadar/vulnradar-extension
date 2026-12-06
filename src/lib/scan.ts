@@ -127,7 +127,7 @@ export function shouldAutoScanPolicy(
   }
 
   if (settings.whitelist.length > 0) {
-    const allow = settings.whitelist.some((w) => w && allowMatches(w, u, host));
+    const allow = settings.whitelist.some((w) => w && allowMatches(w, u));
     if (!allow) return "Skipped (no whitelist match)";
   }
 
@@ -136,27 +136,37 @@ export function shouldAutoScanPolicy(
 
 /**
  * One whitelist line against an address (already lower-cased, no fragment).
- * A host name with a dot ("staging.example.com") matches that host and its
- * subdomains only, so it cannot match inside another site's address. A line
- * that starts with http:// or https:// matches the start of the address, up to
- * the end of the host. Anything else stays a plain substring, as the Options
- * page says.
+ * A line that reads as an address with a dotted host ("staging.example.com",
+ * "staging.example.com:8443", "https://staging.example.com/app") is compared as
+ * an address, never as text inside another site's: the host or one of its
+ * subdomains, the port when the line has one (or, when it names a scheme and no
+ * port, the scheme's own port), and the path as a prefix. Anything else stays a
+ * plain substring, as the Options page says.
  */
-function allowMatches(entry: string, url: string, host: string): boolean {
+function allowMatches(entry: string, url: string): boolean {
   const e = entry.trim().toLowerCase();
   if (!e) return false;
-  if (/^https?:\/\//.test(e)) {
-    return (
-      url.startsWith(e) &&
-      (url.length === e.length ||
-        "/?#:".includes(url[e.length]!) ||
-        e.endsWith("/"))
-    );
+  const hasScheme = /^https?:\/\//.test(e);
+  let rule: URL | null = null;
+  let target: URL | null = null;
+  try {
+    rule = new URL(hasScheme ? e : `https://${e}`);
+    target = new URL(url);
+  } catch {
+    /* not an address: the substring rule below applies */
   }
-  if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(e)) {
-    return host === e || host.endsWith(`.${e}`);
-  }
-  return url.includes(e);
+  if (!rule || !target || !rule.hostname.includes(".")) return url.includes(e);
+  if (rule.username || rule.password) return false;
+  const hostOk =
+    target.hostname === rule.hostname ||
+    target.hostname.endsWith(`.${rule.hostname}`);
+  const schemeOk = !hasScheme || target.protocol === rule.protocol;
+  const portOk = rule.port
+    ? target.port === rule.port
+    : !hasScheme || target.port === "";
+  const pathOk =
+    rule.pathname === "/" || target.pathname.startsWith(rule.pathname);
+  return hostOk && schemeOk && portOk && pathOk;
 }
 
 // ---- Auto-scan throttle ----
