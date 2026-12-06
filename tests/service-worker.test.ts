@@ -323,6 +323,27 @@ describe("Site Alerts: what a page load sends", () => {
   });
 });
 
+describe("the card's Alert settings button", () => {
+  it("reuses an Options tab that is already open", async () => {
+    seedAuth();
+    installFetch();
+    const router = await boot();
+    await settle();
+    fake.tabs.create.mockClear();
+    fake.tabs.query.mockResolvedValueOnce([{ id: 9 }]);
+    await deliver(
+      router,
+      { kind: "reputation:mute-global" },
+      contentSender("https://example.com/"),
+    );
+    expect(fake.tabs.update).toHaveBeenCalledWith(9, {
+      url: "moz-extension://test-uuid/options.html#alerts",
+      active: true,
+    });
+    expect(fake.tabs.create).not.toHaveBeenCalled();
+  });
+});
+
 describe("what the content script is given", () => {
   it("locks storage to the extension's own contexts", async () => {
     await boot();

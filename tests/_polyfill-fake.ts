@@ -130,6 +130,8 @@ function build() {
       },
       tabs: {
         create: vi.fn(async (_props: unknown) => ({ id: 1 })),
+        query: vi.fn(async (_query: unknown) => [] as Array<{ id?: number }>),
+        update: vi.fn(async (_id: number, _props: unknown) => ({})),
         get: vi.fn(async (_id: number) => ({}) as Record<string, unknown>),
         sendMessage: vi.fn(
           async (_tabId: number, _message: unknown) => undefined as unknown,

@@ -13,6 +13,7 @@
 import browser from "webextension-polyfill";
 import {
   hideCard,
+  pinHostStyles,
   setCardPosition,
   showKnownCard,
   showScanErrorCard,
@@ -159,6 +160,8 @@ let indicatorHost: HTMLElement | null = null;
 function ensureIndicator(): HTMLElement | null {
   if (indicator && indicatorHost?.isConnected) return indicator;
   const host = document.createElement("div");
+  // A page's own selectors match this element, so it is pinned like the card's.
+  pinHostStyles(host);
   const root = host.attachShadow({ mode: "closed" });
   const el = document.createElement("div");
   // The badge cannot read the card's CSS variables, so the values come

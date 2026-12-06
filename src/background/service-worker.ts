@@ -732,9 +732,21 @@ async function handleMuteSite(pattern: string): Promise<{ ok: boolean }> {
  * user can see what is being switched off.
  */
 async function handleMuteGlobal(): Promise<{ ok: true }> {
-  await browser.tabs.create({
-    url: browser.runtime.getURL("options.html#alerts"),
-  });
+  const page = browser.runtime.getURL("options.html");
+  // An open Options tab is reused, so repeated messages cannot pile up tabs.
+  try {
+    const [open] = await browser.tabs.query({ url: `${page}*` });
+    if (open?.id !== undefined) {
+      await browser.tabs.update(open.id, {
+        url: `${page}#alerts`,
+        active: true,
+      });
+      return { ok: true };
+    }
+  } catch {
+    /* the browser refused the pattern: open a tab instead */
+  }
+  await browser.tabs.create({ url: `${page}#alerts` });
   return { ok: true };
 }
 

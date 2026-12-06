@@ -46,6 +46,7 @@ describe("what the script in every page may touch", () => {
   it("keeps the corner badge in a closed shadow root with no id to find it by", () => {
     expect(detector).not.toMatch(/vulnradar-page-indicator|getElementById/);
     expect(detector).toMatch(/attachShadow\(\{ mode: "closed" \}\)/);
+    expect(detector).toMatch(/pinHostStyles\(host\)/);
   });
 
   it("has a card button that opens settings instead of switching alerts off", () => {
