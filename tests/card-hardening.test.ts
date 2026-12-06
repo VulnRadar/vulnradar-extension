@@ -33,6 +33,28 @@ describe("onlyTrusted", () => {
   });
 });
 
+describe("what the script in every page may touch", () => {
+  it("imports nothing that reads extension storage", () => {
+    for (const file of ["detector.ts", "reputation-card.ts"]) {
+      const source = readFileSync(resolve(EXT, file), "utf8");
+      expect(source, file).not.toMatch(
+        /lib\/storage|storage\.local|storage\.onChanged/,
+      );
+    }
+  });
+
+  it("keeps the corner badge in a closed shadow root with no id to find it by", () => {
+    expect(detector).not.toMatch(/vulnradar-page-indicator|getElementById/);
+    expect(detector).toMatch(/attachShadow\(\{ mode: "closed" \}\)/);
+    expect(detector).toMatch(/pinHostStyles\(host\)/);
+  });
+
+  it("has a card button that opens settings instead of switching alerts off", () => {
+    expect(card).toMatch(/Alert settings/);
+    expect(card).not.toMatch(/>\s*Turn off\s*</);
+  });
+});
+
 describe("the card's click handlers", () => {
   const bindings = [...card.matchAll(/@click=\$\{([^}]*)\}/g)].map((m) =>
     m[1]!.trim(),
