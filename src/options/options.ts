@@ -1648,6 +1648,13 @@ async function init() {
   scheduleRender();
   // Set up scroll spy after first render
   queueMicrotask(setupScrollSpy);
+  // The card's "Alert settings" button opens this page at #alerts. The sections
+  // are drawn by script, so the browser's own jump to the fragment finds nothing.
+  queueMicrotask(() => {
+    if (location.hash) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+  });
 
   // Best-effort: if VULNRADAR.apiHost is unreachable or the request fails,
   // the sidebar just omits the app version rather than showing an error --

@@ -198,15 +198,14 @@ describe("the router refuses what the sender may not send", () => {
 });
 
 describe("the card's mute actions", () => {
-  it("turns both alerts off by rewriting the settings key and nothing else", async () => {
+  it("opens the Site Alerts settings and changes nothing itself", async () => {
     seedAuth();
-    storageData.lastAutoScanAt = 4242;
-    storageData.historyCache = [{ id: "keep" }];
     storageData.settings = { ...DEFAULT_SETTINGS, theme: "dark" };
     installFetch();
     const router = await boot();
     await settle();
     setCalls.length = 0;
+    fake.tabs.create.mockClear();
 
     const out = await deliver(
       router,
@@ -215,15 +214,17 @@ describe("the card's mute actions", () => {
     );
 
     expect(out).toEqual({ ok: true });
-    expect(storageData.settings).toMatchObject({
-      showScanResults: false,
-      showScanPrompts: false,
-      theme: "dark",
+    expect(fake.tabs.create).toHaveBeenCalledWith({
+      url: "moz-extension://test-uuid/options.html#alerts",
     });
-    expect(setCalls).toEqual([["settings"]]);
-    expect(storageData.lastAutoScanAt).toBe(4242);
-    expect(storageData.historyCache).toEqual([{ id: "keep" }]);
-    expect(storageData.auth).toBeTruthy();
+    // A page can put a decoy over the card's button, so the click must not be
+    // able to switch anything off.
+    expect(storageData.settings).toMatchObject({ theme: "dark" });
+    expect(storageData.settings).toMatchObject({
+      showScanResults: DEFAULT_SETTINGS.showScanResults,
+      showScanPrompts: DEFAULT_SETTINGS.showScanPrompts,
+    });
+    expect(setCalls).toEqual([]);
   });
 
   it("mutes the tab's own origin and nothing wider", async () => {
@@ -345,6 +346,54 @@ describe("Site Alerts: what a page load sends", () => {
     expect(storageData.offeredScans).toMatchObject({
       "11": { host: "example.com", url: "https://example.com/page" },
     });
+  });
+});
+
+describe("the card's Alert settings button", () => {
+  it("reuses an Options tab that is already open", async () => {
+    seedAuth();
+    installFetch();
+    const router = await boot();
+    await settle();
+    fake.tabs.create.mockClear();
+    fake.tabs.query.mockResolvedValueOnce([{ id: 9 }]);
+    await deliver(
+      router,
+      { kind: "reputation:mute-global" },
+      contentSender("https://example.com/"),
+    );
+    expect(fake.tabs.update).toHaveBeenCalledWith(9, {
+      url: "moz-extension://test-uuid/options.html#alerts",
+      active: true,
+    });
+    expect(fake.tabs.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("what the content script is given", () => {
+  it("locks storage to the extension's own contexts", async () => {
+    await boot();
+    expect(fake.storage.local.setAccessLevel).toHaveBeenCalledWith({
+      accessLevel: "TRUSTED_CONTEXTS",
+    });
+  });
+
+  it("sends the card's corner with each message, so the page script reads no storage", async () => {
+    seedAuth();
+    storageData.settings = { ...DEFAULT_SETTINGS, cardPosition: "bottom-left" };
+    installFetch();
+    const router = await boot();
+    await settle();
+    await deliver(
+      router,
+      { kind: "page:loaded" },
+      contentSender("https://example.com/page"),
+    );
+    const sent = fake.tabs.sendMessage.mock.calls.map(
+      ([, payload]) => payload as { kind: string; cardPosition?: string },
+    );
+    expect(sent.length).toBeGreaterThan(0);
+    for (const m of sent) expect(m.cardPosition, m.kind).toBe("bottom-left");
   });
 });
 

@@ -18,7 +18,7 @@ Scan the site you are on for security problems, from the browser toolbar. Powere
 - **Every finding explained:** the evidence, why it matters and how to fix it
 - **Export** a scan as PDF, SARIF, Markdown or JSON
 - **History per site**, with the trend against the previous scan and one-click rescan
-- **A card on the page** for sites that were scanned before, which you can snooze, mute or turn off
+- **A card on the page** for sites that were scanned before, which you can snooze or mute, or use to open the alert settings. The card is drawn inside the page, so a page can hide or imitate it; the toolbar badge and the popup are the ones to trust
 - **Optional auto-scan** and notifications above a severity you choose
 - Light, dark and system themes
 

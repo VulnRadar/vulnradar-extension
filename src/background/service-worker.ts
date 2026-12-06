@@ -43,7 +43,7 @@ import type Browser from "webextension-polyfill";
 import { fetchReport, VulnRadarApiError } from "../lib/api";
 import { refreshMe } from "../lib/auth";
 import { hasConsent } from "../lib/consent";
-import { get, getApiKey, loadAll, patchSettings, set } from "../lib/storage";
+import { get, getApiKey, loadAll, onChanged, set } from "../lib/storage";
 import {
   canAutoScanNow,
   claimAutoScan,
@@ -75,6 +75,7 @@ import { meetsThreshold } from "../lib/format";
 import { VULNRADAR } from "../lib/constants";
 import { DEFAULT_SETTINGS } from "../lib/types";
 import type {
+  CardPosition,
   ReportFormat,
   ReputationResponse,
   ScanMode,
@@ -102,6 +103,34 @@ function guardContext(): GuardContext {
     extensionId: browser.runtime.id,
   };
 }
+
+// Keeps the API key and the rest of storage away from the script that runs in
+// every web page: only the extension's own pages and this worker may read it.
+// Chrome only. Firefox has no such call, and the content script no longer reads
+// storage at all, so there is nothing for it to ask for. Not remembered across
+// worker restarts, so it is set every time this script loads.
+void (
+  browser.storage.local as unknown as {
+    setAccessLevel?: (o: { accessLevel: string }) => Promise<void>;
+  }
+)
+  .setAccessLevel?.({ accessLevel: "TRUSTED_CONTEXTS" })
+  ?.catch(() => {});
+
+// The corner for the card, sent with every message that can show one, so the
+// content script needs no access to storage to learn it.
+let cardPosition: CardPosition = DEFAULT_SETTINGS.cardPosition;
+const cardPositionLoaded = get("settings")
+  .then((s) => {
+    cardPosition = s?.cardPosition ?? DEFAULT_SETTINGS.cardPosition;
+  })
+  .catch(() => {});
+onChanged((changes) => {
+  if (!("settings" in changes)) return;
+  const next = changes.settings?.newValue as
+    { cardPosition?: CardPosition } | undefined;
+  cardPosition = next?.cardPosition ?? DEFAULT_SETTINGS.cardPosition;
+});
 
 // ---- Lifecycle ----
 
@@ -700,14 +729,28 @@ async function handleMuteSite(pattern: string): Promise<{ ok: boolean }> {
 }
 
 /**
- * Turns both Site Alerts switches off. A read-modify-write of the settings key
- * alone (patchSettings), not a rebuild of the whole storage snapshot: that
- * rewrote auth, the history cache and the last auto-scan time from a copy read
- * moments earlier, so a click on "Turn off" landing while a key refresh or a
- * scan was saving could put the older values back.
+ * The card's "Alert settings" button opens the Site Alerts section of Options.
+ * It no longer switches alerts off itself: the card sits in the page's own
+ * document, where a page can lay a decoy over the button so that a real click
+ * lands on it, and a change that reaches every site should be made where the
+ * user can see what is being switched off.
  */
 async function handleMuteGlobal(): Promise<{ ok: true }> {
-  await patchSettings({ showScanResults: false, showScanPrompts: false });
+  const page = browser.runtime.getURL("options.html");
+  // An open Options tab is reused, so repeated messages cannot pile up tabs.
+  try {
+    const [open] = await browser.tabs.query({ url: `${page}*` });
+    if (open?.id !== undefined) {
+      await browser.tabs.update(open.id, {
+        url: `${page}#alerts`,
+        active: true,
+      });
+      return { ok: true };
+    }
+  } catch {
+    /* the browser refused the pattern: open a tab instead */
+  }
+  await browser.tabs.create({ url: `${page}#alerts` });
   return { ok: true };
 }
 
@@ -916,7 +959,10 @@ function notifyTab(
       }
     | { kind: "notify:sound" },
 ): void {
-  browser.tabs.sendMessage(tabId, payload).catch(() => {
-    // Content script may not be loaded yet; safe to ignore.
-  });
+  // Sent after the corner has been read once, in the order notifyTab was called.
+  void cardPositionLoaded.then(() =>
+    browser.tabs.sendMessage(tabId, { ...payload, cardPosition }).catch(() => {
+      // Content script may not be loaded yet; safe to ignore.
+    }),
+  );
 }

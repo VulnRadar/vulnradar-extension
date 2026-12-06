@@ -113,14 +113,19 @@ const HOST_STYLE_PINS: ReadonlyArray<readonly [string, string]> = [
   ["inset", "auto"],
 ];
 
+/** Pins the layout properties above on a host element of ours. */
+export function pinHostStyles(host: HTMLElement): void {
+  for (const [prop, value] of HOST_STYLE_PINS) {
+    host.style.setProperty(prop, value, "important");
+  }
+}
+
 function ensureRoot(): ShadowRoot {
   if (shadowRoot) return shadowRoot;
   const host = document.createElement("div");
   host.id = HOST_ID;
   host.setAttribute("data-vulnradar", "true");
-  for (const [prop, value] of HOST_STYLE_PINS) {
-    host.style.setProperty(prop, value, "important");
-  }
+  pinHostStyles(host);
   overlayParent().appendChild(host);
   // Closed, so the page cannot reach into the card through host.shadowRoot
   // to read it or press its buttons. This module keeps the only reference.
@@ -261,9 +266,9 @@ function MuteRow(actions: CardActions): TemplateResult {
         type="button"
         class="text-btn"
         @click=${onlyTrusted(actions.onMuteGlobal)}
-        aria-label="Turn off site alerts everywhere"
+        aria-label="Open the site alert settings"
       >
-        Turn off
+        Alert settings
       </button>
     </div>
   `;
