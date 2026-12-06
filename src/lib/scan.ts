@@ -76,6 +76,11 @@ export function normalizeUrl(input: string): string {
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new Error(`Only http(s) URLs are supported (got ${parsed.protocol})`);
   }
+  // Neither belongs on the wire: an OAuth redirect puts its access token in the
+  // fragment, and a user name and password in the address are a credential.
+  parsed.hash = "";
+  parsed.username = "";
+  parsed.password = "";
   return parsed.toString();
 }
 
@@ -122,13 +127,46 @@ export function shouldAutoScanPolicy(
   }
 
   if (settings.whitelist.length > 0) {
-    const allow = settings.whitelist.some((w) =>
-      w ? u.includes(w.toLowerCase()) : false,
-    );
+    const allow = settings.whitelist.some((w) => w && allowMatches(w, u));
     if (!allow) return "Skipped (no whitelist match)";
   }
 
   return null;
+}
+
+/**
+ * One whitelist line against an address (already lower-cased, no fragment).
+ * A line that reads as an address with a dotted host ("staging.example.com",
+ * "staging.example.com:8443", "https://staging.example.com/app") is compared as
+ * an address, never as text inside another site's: the host or one of its
+ * subdomains, the port when the line has one (or, when it names a scheme and no
+ * port, the scheme's own port), and the path as a prefix. Anything else stays a
+ * plain substring, as the Options page says.
+ */
+function allowMatches(entry: string, url: string): boolean {
+  const e = entry.trim().toLowerCase();
+  if (!e) return false;
+  const hasScheme = /^https?:\/\//.test(e);
+  let rule: URL | null = null;
+  let target: URL | null = null;
+  try {
+    rule = new URL(hasScheme ? e : `https://${e}`);
+    target = new URL(url);
+  } catch {
+    /* not an address: the substring rule below applies */
+  }
+  if (!rule || !target || !rule.hostname.includes(".")) return url.includes(e);
+  if (rule.username || rule.password) return false;
+  const hostOk =
+    target.hostname === rule.hostname ||
+    target.hostname.endsWith(`.${rule.hostname}`);
+  const schemeOk = !hasScheme || target.protocol === rule.protocol;
+  const portOk = rule.port
+    ? target.port === rule.port
+    : !hasScheme || target.port === "";
+  const pathOk =
+    rule.pathname === "/" || target.pathname.startsWith(rule.pathname);
+  return hostOk && schemeOk && portOk && pathOk;
 }
 
 // ---- Auto-scan throttle ----

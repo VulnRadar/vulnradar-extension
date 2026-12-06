@@ -961,8 +961,12 @@ function SectionAutoScan(): TemplateResult {
             >Whitelist (one per line, case-insensitive)</label
           >
           <div class="desc" id="whitelist-desc">
-            Only auto-scan an address that contains one of these. Plain text,
-            matched anywhere in the address; wildcards are not supported.
+            Only auto-scan these. A host name such as staging.example.com
+            matches that site and its subdomains. Add a port, a path or https://
+            to narrow it: a port or https:// fixes the port, https:// fixes the
+            scheme, and a path must be the start of the address's path. Anything
+            else is plain text matched anywhere in the address. Wildcards are
+            not supported.
           </div>
           <textarea
             class="input wide"

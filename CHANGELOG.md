@@ -11,6 +11,10 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 
 ### Changed
 
+- Scans you start no longer send the part of an address after # or a user name and password in it.
+- A page whose address holds a secret in its path (a password-reset or magic link) is looked up by its host only, and auto-scan skips it.
+- The auto-scan whitelist matches a host name such as staging.example.com against the site and its subdomains, not against any address that contains it.
+- A build for a self-hosted instance accepts http only for local addresses, so the API key does not travel unencrypted.
 - The extension no longer runs in private windows, so nothing from them is stored on the device.
 - Refreshed the popup, settings, welcome page and site alert card, and fixed centred settings headings, wrapped popup footer buttons and a left-pinned full-tab view.
 
