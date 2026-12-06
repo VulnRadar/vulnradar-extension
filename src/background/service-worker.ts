@@ -356,6 +356,8 @@ async function maybeShowReputationFromTab(tab: SenderTab): Promise<void> {
     // keeps failing - the popup would then never come back, not just skip
     // once. Let a genuine failure retry on the very next visit instead.
     if (!rep) return;
+    // Signed out while the lookup was out: nothing about it is kept.
+    if (!(await getApiKey())) return;
     await noteReputationChecked(host);
     await cacheReputation(host, rep, Date.now(), lookup);
   } else {
@@ -616,6 +618,8 @@ async function handleScanUrl(url: string, mode?: ScanMode): Promise<unknown> {
       settings: storage.settings,
       ...(mode ? { mode } : {}),
     });
+    // Signed out meanwhile: nothing of this scan stays on the device.
+    if (!(await getApiKey())) return outcome;
     // Written here (not by the caller) so a reopened popup can recover
     // exactly what happened even if the popup that requested this scan was
     // closed before the sendMessage response ever reached it.

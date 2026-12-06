@@ -236,6 +236,12 @@ export const DERIVED_CACHE_KEYS: readonly (keyof StorageShape)[] = [
   "offeredScans",
 ];
 
+/** Drops everything cached from an account's scans: its history, results and
+ *  Site Alerts lookups. The user's own settings and mute lists stay. */
+export async function clearDerivedCaches(): Promise<void> {
+  await browser.storage.local.remove([...DERIVED_CACHE_KEYS]);
+}
+
 /**
  * A stored settings blob laid over DEFAULT_SETTINGS. `settings` is stored as
  * one object, so a blob saved before a new family or setting existed would
