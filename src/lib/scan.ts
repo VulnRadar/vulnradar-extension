@@ -332,6 +332,9 @@ const SCAN_POLL_INTERVAL_MS = 3_000;
  * for crawl mode, then found again for quick mode once /api/v3/scan
  * became async too on 2026-08-08.
  */
+const KEY_CHANGED =
+  "You signed out or changed your API key while this scan was running.";
+
 async function pollScanUntilDone(
   apiKey: string,
   scanId: number,
@@ -343,6 +346,8 @@ async function pollScanUntilDone(
   const deadline = Date.now() + timeoutMs;
   let consecutiveFailures = 0;
   while (Date.now() < deadline) {
+    // Stop polling with a key that has been signed out or replaced.
+    if ((await getApiKey()) !== apiKey) throw new Error(KEY_CHANGED);
     let poll: Awaited<ReturnType<typeof api.scanStatus>>;
     try {
       poll = await api.scanStatus(apiKey, scanId);
@@ -460,7 +465,7 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
   // Signed out, or switched to another account, while this scan ran: its result
   // belongs to nobody on this device, so it is not kept.
   if ((await getApiKey()) !== apiKey) {
-    throw new Error("You signed out while this scan was running.");
+    throw new Error(KEY_CHANGED);
   }
 
   const result = fetchResult.body;

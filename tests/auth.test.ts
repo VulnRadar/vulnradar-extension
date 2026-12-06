@@ -171,6 +171,48 @@ describe("what stays on the device when the key goes", () => {
     expect(storageData.lastResult).toBeUndefined();
   });
 
+  it("a key saved after signing out on an older version does not inherit the data either", async () => {
+    const { pasteKey } = await import("../src/lib/auth");
+    delete storageData.auth;
+    answer(200, { userId: 2, email: "other@example.com" });
+    await pasteKey(API_KEY);
+    expect(storageData.historyCache).toBeUndefined();
+    expect(storageData.lastResult).toBeUndefined();
+  });
+
+  it("an answer that arrives after signing out does not sign the user back in", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        delete storageData.auth;
+        return new Response(JSON.stringify({ userId: 1, email: "a@b.c" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }),
+    );
+    const result = await refreshMe();
+    expect(result.me).toBeNull();
+    expect(storageData.auth).toBeUndefined();
+  });
+
+  it("a refusal of the old key does not remove a key saved in the meantime", async () => {
+    const NEW = { apiKey: `vr_live_${"b".repeat(64)}`, me: { userId: 1 } };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        storageData.auth = NEW;
+        return new Response(JSON.stringify({ error: "Invalid API key" }), {
+          status: 401,
+          headers: { "content-type": "application/json" },
+        });
+      }),
+    );
+    await refreshMe();
+    expect(storageData.auth).toEqual(NEW);
+    expect(storageData.historyCache).toEqual(CACHES.historyCache);
+  });
+
   it("a new key for the same account keeps its data", async () => {
     const { pasteKey } = await import("../src/lib/auth");
     storageData.auth = { apiKey: API_KEY, me: { userId: 1 } };
