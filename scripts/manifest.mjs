@@ -33,6 +33,18 @@ export function normalizeApiHost(raw) {
   if (url.protocol !== "https:" && url.protocol !== "http:") {
     throw new Error(`VULNRADAR_API_HOST must be http or https: ${raw}`);
   }
+  // The API key travels in every request, so plain http is for this machine only.
+  const local =
+    url.hostname === "localhost" ||
+    url.hostname === "127.0.0.1" ||
+    url.hostname === "[::1]" ||
+    url.hostname.endsWith(".localhost") ||
+    url.hostname.endsWith(".test");
+  if (url.protocol === "http:" && !local) {
+    throw new Error(
+      `VULNRADAR_API_HOST must be https unless it is a local address: ${raw}`,
+    );
+  }
   if (url.pathname !== "/" || url.search || url.hash || url.username) {
     throw new Error(
       `VULNRADAR_API_HOST must be an origin with no path, query or credentials: ${raw}`,

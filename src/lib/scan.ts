@@ -76,6 +76,11 @@ export function normalizeUrl(input: string): string {
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
     throw new Error(`Only http(s) URLs are supported (got ${parsed.protocol})`);
   }
+  // Neither belongs on the wire: an OAuth redirect puts its access token in the
+  // fragment, and a user name and password in the address are a credential.
+  parsed.hash = "";
+  parsed.username = "";
+  parsed.password = "";
   return parsed.toString();
 }
 
@@ -122,13 +127,36 @@ export function shouldAutoScanPolicy(
   }
 
   if (settings.whitelist.length > 0) {
-    const allow = settings.whitelist.some((w) =>
-      w ? u.includes(w.toLowerCase()) : false,
-    );
+    const allow = settings.whitelist.some((w) => w && allowMatches(w, u, host));
     if (!allow) return "Skipped (no whitelist match)";
   }
 
   return null;
+}
+
+/**
+ * One whitelist line against an address (already lower-cased, no fragment).
+ * A host name with a dot ("staging.example.com") matches that host and its
+ * subdomains only, so it cannot match inside another site's address. A line
+ * that starts with http:// or https:// matches the start of the address, up to
+ * the end of the host. Anything else stays a plain substring, as the Options
+ * page says.
+ */
+function allowMatches(entry: string, url: string, host: string): boolean {
+  const e = entry.trim().toLowerCase();
+  if (!e) return false;
+  if (/^https?:\/\//.test(e)) {
+    return (
+      url.startsWith(e) &&
+      (url.length === e.length ||
+        "/?#:".includes(url[e.length]!) ||
+        e.endsWith("/"))
+    );
+  }
+  if (/^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(e)) {
+    return host === e || host.endsWith(`.${e}`);
+  }
+  return url.includes(e);
 }
 
 // ---- Auto-scan throttle ----

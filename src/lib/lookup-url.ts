@@ -50,10 +50,52 @@ export function isPublicHostname(hostname: string): boolean {
 }
 
 /**
+ * True when one segment of a path looks like a secret rather than a name: a
+ * UUID, a long hex string, a JWT, or a long mixed-case run of letters and
+ * digits. Password-reset, magic-link, invite and share addresses put their
+ * token here, where the query-string checks below never look.
+ *
+ * shortcut: a heuristic. A token under 24 characters, or an all-lowercase one,
+ * is not caught; tighten it if a real link slips through.
+ */
+function isSecretSegment(segment: string): boolean {
+  if (
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      segment,
+    )
+  ) {
+    return true;
+  }
+  if (/^[0-9a-f]{32,}$/i.test(segment)) return true;
+  if (/^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(segment)) return true;
+  return (
+    /^[A-Za-z0-9_-]{24,}$/.test(segment) &&
+    /[a-z]/.test(segment) &&
+    /[A-Z]/.test(segment) &&
+    /\d/.test(segment)
+  );
+}
+
+function pathHoldsSecret(pathname: string): boolean {
+  return pathname
+    .split("/")
+    .some((segment) => isSecretSegment(decodeURIComponent_(segment)));
+}
+
+function decodeURIComponent_(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/**
  * The only form of an address the Site Alerts lookup may send: scheme, host,
  * port and path. Userinfo, query and fragment are dropped, so what leaves the
  * browser is what a page's address already says about the site, not what a
- * login or reset flow put in it.
+ * login or reset flow put in it. A path with a secret in it is cut to the
+ * host's root.
  *
  * Null when the address is not http or https, or its host is not public: the
  * caller then makes no request and shows no card.
@@ -67,7 +109,9 @@ export function lookupUrl(url: string): string | null {
   }
   if (u.protocol !== "http:" && u.protocol !== "https:") return null;
   if (!isPublicHostname(u.hostname)) return null;
-  return `${u.origin}${u.pathname}`;
+  return pathHoldsSecret(u.pathname)
+    ? `${u.origin}/`
+    : `${u.origin}${u.pathname}`;
 }
 
 /**
@@ -130,6 +174,7 @@ export function carriesCredential(url: string): boolean {
     return false;
   }
   if (u.username || u.password) return true;
+  if (pathHoldsSecret(u.pathname)) return true;
   for (const name of u.searchParams.keys()) {
     const squashed = name.toLowerCase().replace(/[^a-z0-9]/g, "");
     if (CREDENTIAL_STEMS.some((stem) => squashed.includes(stem))) return true;

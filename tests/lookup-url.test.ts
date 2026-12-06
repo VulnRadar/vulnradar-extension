@@ -145,6 +145,38 @@ describe("lookupUrl", () => {
   });
 });
 
+describe("a path that holds a secret", () => {
+  const SECRETS = [
+    "https://app.example.com/reset-password/Xk3jH9aLq2PzVb7NmRt5WcY8dE",
+    "https://app.example.com/invite/3f2504e0-4f89-41d3-9a0c-0305e82c3301",
+    "https://app.example.com/verify/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b",
+    "https://app.example.com/login/eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln",
+  ];
+
+  it("is looked up as the host only", () => {
+    for (const url of SECRETS) {
+      expect(lookupUrl(url), url).toBe("https://app.example.com/");
+    }
+  });
+
+  it("is a credential for auto-scan", () => {
+    for (const url of SECRETS) {
+      expect(carriesCredential(url), url).toBe(true);
+    }
+  });
+
+  it("leaves ordinary long paths alone", () => {
+    for (const url of [
+      "https://example.com/blog/how-to-build-a-secure-browser-extension-in-2026",
+      "https://example.com/docs/getting-started/installation-and-configuration",
+      "https://example.com/users/12345/orders/987654321",
+    ]) {
+      expect(lookupUrl(url), url).toBe(url);
+      expect(carriesCredential(url), url).toBe(false);
+    }
+  });
+});
+
 describe("carriesCredential", () => {
   it("flags query parameters named like credentials", () => {
     for (const name of [

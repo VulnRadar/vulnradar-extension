@@ -12,6 +12,7 @@ import {
   claimAutoScan,
   noteAutoScanRan,
   resetAutoScanClaims,
+  normalizeUrl,
   runScan,
   shouldAutoScanPolicy,
 } from "../src/lib/scan";
@@ -109,6 +110,50 @@ describe("shouldAutoScanPolicy", () => {
     );
   });
 
+  it("skips an address whose path holds a secret", () => {
+    expect(
+      shouldAutoScanPolicy(
+        "https://app.example.com/reset-password/Xk3jH9aLq2PzVb7NmRt5WcY8dE",
+        ON,
+      ),
+    ).toMatch(/credential/i);
+  });
+
+  it("matches a whitelisted host, not a string that merely contains it", () => {
+    const only = { ...ON, whitelist: ["staging.example.com"] };
+    for (const url of [
+      "https://staging.example.com/a",
+      "https://app.staging.example.com/",
+      "http://STAGING.example.com:8080/x?y=1",
+    ]) {
+      expect(shouldAutoScanPolicy(url, only), url).toBeNull();
+    }
+    for (const url of [
+      "https://staging.example.com.attacker.net/",
+      "https://attacker.net/?next=staging.example.com",
+      "https://attacker.net/staging.example.com",
+      "https://notstaging.example.com/",
+    ]) {
+      expect(shouldAutoScanPolicy(url, only), url).toMatch(/whitelist/);
+    }
+  });
+
+  it("matches a whitelisted address as a prefix up to the end of the host", () => {
+    const only = { ...ON, whitelist: ["https://staging.example.com"] };
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com/app?x=1", only),
+    ).toBeNull();
+    expect(
+      shouldAutoScanPolicy("https://staging.example.com.attacker.net/", only),
+    ).toMatch(/whitelist/);
+    expect(
+      shouldAutoScanPolicy(
+        "https://attacker.net/?u=https://staging.example.com",
+        only,
+      ),
+    ).toMatch(/whitelist/);
+  });
+
   it("matches the blacklist as a case-insensitive substring, not a pattern", () => {
     const s = { ...ON, blacklist: ["Internal.Corp"] };
     expect(
@@ -119,6 +164,19 @@ describe("shouldAutoScanPolicy", () => {
     expect(
       shouldAutoScanPolicy("https://app.internal.corp.example/", star),
     ).toBeNull();
+  });
+});
+
+describe("normalizeUrl: what a scan you start sends", () => {
+  it("drops the fragment and any user name and password", () => {
+    expect(
+      normalizeUrl("http://user:pass@example.com:8080/p?a=1#access_token=ZZZ"),
+    ).toBe("http://example.com:8080/p?a=1");
+    expect(normalizeUrl("example.com/x#frag")).toBe("https://example.com/x");
+  });
+
+  it("still rejects what is not a web address", () => {
+    expect(() => normalizeUrl("")).toThrow();
   });
 });
 

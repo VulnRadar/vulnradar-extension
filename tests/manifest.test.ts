@@ -238,7 +238,17 @@ describe("resolving a manifest", () => {
     expect(normalizeApiHost("http://localhost:3000")).toBe(
       "http://localhost:3000",
     );
+    for (const local of [
+      "http://127.0.0.1:8787",
+      "http://[::1]:8787",
+      "http://api.localhost",
+      "http://scan.test",
+    ]) {
+      expect(() => normalizeApiHost(local), local).not.toThrow();
+    }
     for (const bad of [
+      "http://scan.example.org",
+      "http://192.168.1.5:3000",
       "ftp://example.org",
       "example.org",
       "https://example.org/app",
