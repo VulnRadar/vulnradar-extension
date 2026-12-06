@@ -28,8 +28,14 @@ export function ConsentNotice(onAgree: () => void): TemplateResult {
       <h2 id="consent-title">Before you scan</h2>
       <p>
         <strong>Only scan sites you own or have permission to test.</strong>
-        You are responsible for having that permission. If you scan a site
-        without it, the liability is yours.
+        You are
+        ${policy(
+          "acceptable-use#scanning-responsibility",
+          "responsible for having that permission",
+        )}.
+        If you scan a site without it, the
+        ${policy("terms#indemnification", "liability is yours")}. See also
+        ${policy("terms#authorized-use-only", "authorized use only")}.
       </p>
       <p>
         A scan sends the page's address to ${VULNRADAR.apiHost} and saves the
