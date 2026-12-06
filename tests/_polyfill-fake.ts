@@ -77,6 +77,9 @@ function build() {
     return {
       storage: {
         local: {
+          setAccessLevel: vi.fn(
+            async (_options: { accessLevel: string }) => {},
+          ),
           get: vi.fn(async (keys?: string | string[] | null) => pick(keys)),
           set: vi.fn(async (items: Record<string, unknown>) => {
             setCalls.push(Object.keys(items));

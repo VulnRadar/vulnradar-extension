@@ -261,9 +261,9 @@ function MuteRow(actions: CardActions): TemplateResult {
         type="button"
         class="text-btn"
         @click=${onlyTrusted(actions.onMuteGlobal)}
-        aria-label="Turn off site alerts everywhere"
+        aria-label="Open the site alert settings"
       >
-        Turn off
+        Alert settings
       </button>
     </div>
   `;

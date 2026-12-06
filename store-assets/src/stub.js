@@ -47,6 +47,18 @@
     return new Response(JSON.stringify(ok ? me : {}), { status: ok ? 200 : 404 });
   };
 
+  // The card slides in. Without this a screenshot can catch it half way, which
+  // depends on how much else the page is waiting for. Animations are switched
+  // off inside every shadow root; the card then shows its final state.
+  const attach = Element.prototype.attachShadow;
+  Element.prototype.attachShadow = function (init) {
+    const root = attach.call(this, init);
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync("*{animation:none!important}");
+    root.adoptedStyleSheets = [sheet];
+    return root;
+  };
+
   // Hides what goes stale: version numbers and family counts, plus the popup's
   // timing line (it has a middle dot), "cached" chip and empty history block.
   const HIDE = {

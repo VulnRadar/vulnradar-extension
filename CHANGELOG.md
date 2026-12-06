@@ -12,6 +12,8 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 ### Changed
 
 - The extension no longer runs in private windows, so nothing from them is stored on the device.
+- The on-page card's "Turn off" button is now "Alert settings" and opens the Site Alerts settings. A page can lay a decoy over a button in its own document, so a click there can no longer switch anything off.
+- The script that runs in web pages no longer reads the extension's storage, where the API key is kept, and on Chrome it is locked out of it. The corner for the card now comes with each message from the background. The "Scanning" badge moved into a closed shadow root, so a page cannot read it or plant a lookalike.
 - Refreshed the popup, settings, welcome page and site alert card, and fixed centred settings headings, wrapped popup footer buttons and a left-pinned full-tab view.
 
 ### Fixed

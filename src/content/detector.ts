@@ -21,16 +21,21 @@ import {
   showUnknownCard,
 } from "./reputation-card";
 import type { CardActions } from "./reputation-card";
-import { get, onChanged } from "../lib/storage";
 import { VULNRADAR } from "../lib/constants";
-import { DEFAULT_SETTINGS } from "../lib/types";
 import { METRICS, THEMES } from "../lib/tokens";
 import type {
+  CardPosition,
   ReputationResponse,
   ScanSummary,
   SafetyVerdict,
-  Settings,
 } from "../lib/types";
+
+const CARD_POSITIONS: readonly string[] = [
+  "top-right",
+  "top-left",
+  "bottom-right",
+  "bottom-left",
+];
 
 /**
  * What "reputation:scan" resolves to when the background declined to start
@@ -81,8 +86,6 @@ type FromBackground =
   // why this has to be played from here (a normal page context) rather
   // than from the service worker itself.
   | { readonly kind: "notify:sound" };
-
-const INDICATOR_ID = "vulnradar-page-indicator";
 
 // Only the live app instance itself (the host the extension talks to for
 // its own API calls, e.g. vulnradar.dev) is excluded here - never
@@ -146,15 +149,21 @@ function reportPage(): void {
   });
 }
 
+// The corner badge. It sits in a closed shadow root, like the card, so the page
+// can neither read what it says (that a scan is running, or has failed) nor
+// plant a lookalike for this script to write into. The host has no id or
+// attribute to look it up by.
+let indicator: HTMLElement | null = null;
+let indicatorHost: HTMLElement | null = null;
+
 function ensureIndicator(): HTMLElement | null {
-  const existing = document.getElementById(INDICATOR_ID);
-  if (existing) return existing;
+  if (indicator && indicatorHost?.isConnected) return indicator;
+  const host = document.createElement("div");
+  const root = host.attachShadow({ mode: "closed" });
   const el = document.createElement("div");
-  el.id = INDICATOR_ID;
-  el.setAttribute("data-vulnradar", "true");
-  // This element lives outside the shadow root and cannot read the CSS
-  // variables, so the values come straight from the tokens. The dark theme's
-  // brand pair (near-black on the brand blue) reads on any page.
+  // The badge cannot read the card's CSS variables, so the values come
+  // straight from the tokens. The dark theme's brand pair (near-black on the
+  // brand blue) reads on any page.
   el.style.cssText = `
     position: fixed;
     top: 16px;
@@ -175,7 +184,10 @@ function ensureIndicator(): HTMLElement | null {
   // otherwise become the containing block for this element's
   // position:fixed, making it track that element's box instead of the
   // viewport. <html> itself is transformed far less often in practice.
-  (document.documentElement ?? document.body).appendChild(el);
+  root.appendChild(el);
+  (document.documentElement ?? document.body).appendChild(host);
+  indicatorHost = host;
+  indicator = el;
   return el;
 }
 
@@ -187,8 +199,7 @@ function showIndicator(text: string): void {
 }
 
 function hideIndicator(): void {
-  const el = document.getElementById(INDICATOR_ID);
-  if (el) el.style.display = "none";
+  if (indicator) indicator.style.display = "none";
 }
 
 // Set while a scan the CARD itself triggered ("Scan this site" / "Try
@@ -287,25 +298,6 @@ function cardActions(): CardActions {
   };
 }
 
-/**
- * Applies the user's Settings.cardPosition to every subsequently rendered
- * card. Read once on load, and kept live afterward via storage.onChanged
- * so a corner changed in Options takes effect on this already-open page
- * without needing a reload.
- */
-async function loadCardPosition(): Promise<void> {
-  const settings = await get("settings");
-  setCardPosition(settings?.cardPosition ?? DEFAULT_SETTINGS.cardPosition);
-}
-
-onChanged((changes) => {
-  if (!("settings" in changes)) return;
-  const next = changes.settings.newValue as Settings | undefined;
-  setCardPosition(next?.cardPosition ?? DEFAULT_SETTINGS.cardPosition);
-});
-
-void loadCardPosition();
-
 // The most recent reputation:known/reputation:unknown message this content
 // script received, so the toolbar popup's "Show site alert" button
 // (reputation:show-again) can re-render the same card without waiting on
@@ -375,6 +367,12 @@ function playNotificationSound(): void {
 
 browser.runtime.onMessage.addListener((msg: unknown) => {
   const m = msg as FromBackground;
+  // The user's corner for the card comes with the message, from the background.
+  // This script does not read storage, which holds the API key.
+  const corner = (msg as { cardPosition?: unknown }).cardPosition;
+  if (typeof corner === "string" && CARD_POSITIONS.includes(corner)) {
+    setCardPosition(corner as CardPosition);
+  }
   switch (m.kind) {
     case "scan:started":
       // A card-triggered scan already shows its own "Scanning…" state
