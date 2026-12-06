@@ -457,6 +457,12 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
     );
   });
 
+  // Signed out, or switched to another account, while this scan ran: its result
+  // belongs to nobody on this device, so it is not kept.
+  if ((await getApiKey()) !== apiKey) {
+    throw new Error("You signed out while this scan was running.");
+  }
+
   const result = fetchResult.body;
 
   // Cache rate limit info so the popup can show it without re-fetching.

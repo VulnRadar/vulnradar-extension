@@ -17,6 +17,7 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 ### Fixed
 
 - The packaged notices now include the full licence texts for lit-html, the Lucide radar icon the extension's icon is built on, and the bundler's helper code.
+- Signing out, or a key the server rejects, now also removes the scan history, results and Site Alerts lookups stored on this device. A key for a different account no longer inherits the first account's data, and a scan that finishes after you sign out is not saved.
 
 ## [0.2.5] - 2026-11-29
 

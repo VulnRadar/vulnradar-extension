@@ -253,6 +253,24 @@ describe("runScan: what an unattended scan may ask for", () => {
     families: { ...DEFAULT_SETTINGS.families, "active-probes": true },
   };
 
+  it("signing out while a scan runs keeps its result off the device", async () => {
+    seedAuth();
+    const net = installFetch();
+    const inner = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: string | URL, init?: RequestInit) => {
+      const answer = await inner(input, init);
+      // The account is signed out between the scan starting and finishing.
+      if (String(input).includes("/scan/status/")) delete storageData.auth;
+      return answer;
+    });
+    await expect(
+      runScan({ url: "https://example.com/a", settings: ON }),
+    ).rejects.toThrow(/signed out/i);
+    expect(net.scans()).toHaveLength(1);
+    expect(storageData.historyCache).toBeUndefined();
+    expect(storageData.rateLimitInfo).toBeUndefined();
+  });
+
   it("sends nothing before the scanning rules are agreed to", async () => {
     seedAuth();
     delete storageData.consent;

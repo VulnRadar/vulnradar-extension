@@ -122,3 +122,60 @@ describe("the prompt to accept new terms", () => {
     },
   );
 });
+
+describe("what stays on the device when the key goes", () => {
+  const CACHES = {
+    historyCache: [{ id: "a".repeat(32), url: "https://example.com/" }],
+    lastResult: { url: "https://example.com/" },
+    lastScanCompletion: { url: "https://example.com/", finishedAt: 1 },
+    reputationCache: { "example.com": { cachedAt: 1 } },
+    offeredScans: { "7": { host: "example.com" } },
+    rateLimitInfo: { remaining: 3, limit: 5, resetsAt: null },
+  };
+  const OWN = {
+    settings: { theme: "dark" },
+    mutedPatterns: ["https://example.org/*"],
+    consent: { version: 1, acceptedAt: 0 },
+  };
+
+  beforeEach(() => {
+    Object.assign(storageData, CACHES, OWN);
+  });
+
+  it("signing out removes the previous account's history and results, and keeps the user's own settings", async () => {
+    const { clear } = await import("../src/lib/auth");
+    await clear();
+    expect(storageData.auth).toBeUndefined();
+    for (const key of Object.keys(CACHES)) {
+      expect(storageData[key], key).toBeUndefined();
+    }
+    for (const [key, value] of Object.entries(OWN)) {
+      expect(storageData[key], key).toEqual(value);
+    }
+  });
+
+  it("a key the server rejects takes the old account's data with it", async () => {
+    answer(401, { error: "Invalid API key" });
+    await refreshMe();
+    expect(storageData.auth).toBeUndefined();
+    expect(storageData.historyCache).toBeUndefined();
+  });
+
+  it("a key for a different account does not inherit the first account's data", async () => {
+    const { pasteKey } = await import("../src/lib/auth");
+    storageData.auth = { apiKey: API_KEY, me: { userId: 1 } };
+    answer(200, { userId: 2, email: "other@example.com" });
+    await pasteKey(API_KEY);
+    expect((storageData.auth as { me: { userId: number } }).me.userId).toBe(2);
+    expect(storageData.historyCache).toBeUndefined();
+    expect(storageData.lastResult).toBeUndefined();
+  });
+
+  it("a new key for the same account keeps its data", async () => {
+    const { pasteKey } = await import("../src/lib/auth");
+    storageData.auth = { apiKey: API_KEY, me: { userId: 1 } };
+    answer(200, { userId: 1, email: "same@example.com" });
+    await pasteKey(API_KEY);
+    expect(storageData.historyCache).toEqual(CACHES.historyCache);
+  });
+});

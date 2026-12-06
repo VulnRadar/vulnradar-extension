@@ -399,7 +399,7 @@ function ConfirmDialog(): TemplateResult | null {
 async function signOut() {
   const ok = await askConfirm({
     title: "Sign out of VulnRadar?",
-    body: "You'll need to paste a new API key to scan again.",
+    body: "You'll need to paste a new API key to scan again. The scan history and results stored on this device are removed too; your settings stay.",
     confirmLabel: "Sign out",
     danger: true,
   });

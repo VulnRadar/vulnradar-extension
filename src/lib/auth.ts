@@ -7,7 +7,7 @@
 
 import { VULNRADAR } from "./constants";
 import { api, isAuthRejection, isTermsRefusal } from "./api";
-import { get, set, remove } from "./storage";
+import { get, set, remove, clearDerivedCaches } from "./storage";
 import type { AuthMe } from "./types";
 
 export function looksLikeApiKey(input: string): boolean {
@@ -21,13 +21,19 @@ export async function pasteKey(rawKey: string): Promise<AuthMe> {
       `That doesn't look like a VulnRadar API key. Expected format: vr_live_ followed by 64 hex characters.`,
     );
   }
+  const previous = await get("auth");
   const result = await api.me(key);
+  // Another account must not inherit the first one's history and results.
+  if (previous && previous.me.userId !== result.body.userId) {
+    await clearDerivedCaches();
+  }
   await set("auth", { apiKey: key, me: result.body });
   return result.body;
 }
 
 export async function clear(): Promise<void> {
   await remove("auth");
+  await clearDerivedCaches();
 }
 
 export interface RefreshMeResult {

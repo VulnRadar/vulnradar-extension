@@ -616,6 +616,8 @@ async function handleScanUrl(url: string, mode?: ScanMode): Promise<unknown> {
       settings: storage.settings,
       ...(mode ? { mode } : {}),
     });
+    // Signed out meanwhile: nothing of this scan stays on the device.
+    if (!(await getApiKey())) return outcome;
     // Written here (not by the caller) so a reopened popup can recover
     // exactly what happened even if the popup that requested this scan was
     // closed before the sendMessage response ever reached it.
