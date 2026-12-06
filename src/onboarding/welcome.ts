@@ -108,9 +108,10 @@ function App(): TemplateResult {
         web page, the extension sends its hostname and its address without the
         query string or fragment to <code>${VULNRADAR.apiHost}</code>, to show
         you a past scan or offer one. The extension does not run in private
-        windows, and localhost, IP addresses and intranet names are never sent.
-        Turn it off under Settings › Site Alerts. Scanning a page sends the
-        address you scan, and auto-scan is off until you turn it on.
+        windows, and localhost, IP addresses and local names (no dot, or ending
+        in .local, .internal, .lan, .test or .home.arpa) are never sent. Turn it
+        off under Settings › Site Alerts. Scanning a page sends the address you
+        scan, and auto-scan is off until you turn it on.
       </div>
 
       <div class="actions">

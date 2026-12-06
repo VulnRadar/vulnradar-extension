@@ -822,8 +822,9 @@ function SectionAutoScan(): TemplateResult {
           When the extension should automatically scan pages in the background.
           Off by default. An automatic scan never runs active probing or the
           port sweep, and it skips private windows, private addresses
-          (localhost, IP addresses, intranet names), search engines and
-          addresses with a token or key in the query string. The part of the
+          (localhost, IP addresses, and names with no dot or ending in .local,
+          .internal, .lan, .test or .home.arpa), search engines and addresses
+          with a token or key in the query string or path. The part of the
           address after # is never sent.
         </div>
       </div>
@@ -1045,8 +1046,11 @@ function SectionSiteAlerts(): TemplateResult {
           you open, sending its hostname and the page's address without the
           query string or fragment, at most once every
           ${Math.round(VULNRADAR.reputationThrottleMs / 1000)} seconds per site.
-          Private windows, localhost, IP addresses and intranet names are never
-          looked up. Turning both switches off stops those requests.
+          Private windows, localhost, IP addresses and names with no dot or
+          ending in .local, .internal, .lan, .test or .home.arpa are never
+          looked up; other internal names with a dot, such as wiki.company.com,
+          are treated like any public site. A path with a secret in it is cut to
+          the site's root. Turning both switches off stops those requests.
         </div>
       </div>
       <div class="row">
@@ -1512,28 +1516,37 @@ function SectionPrivacy(): TemplateResult {
         </div>
       </div>
       <div class="muted" style="line-height:1.6">
-        The extension talks to <strong>${VULNRADAR.apiHost}</strong> only, and
-        sends it two kinds of request. <br /><br />
-        <strong>Scans.</strong> When you click "Scan this page" or auto-scan
-        fires, the page address is sent and scanned, and the scan is saved to
-        your account's history. Auto-scan drops the part after # and skips
-        search engines and addresses with a token, key or code in the query
-        string. <br /><br />
+        The extension talks to <strong>${VULNRADAR.apiHost}</strong> only.
+        Besides the two kinds of request below, it checks your key and account
+        when the browser starts and whenever the popup or this page opens, asks
+        for the site's version, fetches your scan history when the saved list is
+        empty, follows a running scan, and downloads a report when you export
+        one. None of those sends a page address. <br /><br />
+        <strong>Scans.</strong> When you click "Scan this page", rescan a past
+        address, scan a link from the right-click menu or the card, or auto-scan
+        fires, the address is sent and scanned, and the scan is saved to your
+        account's history. A scan you start leaves out the part after # and any
+        user name and password. Auto-scan also skips search engines and
+        addresses with a token, key or code in the query string or path.
+        <br /><br />
         <strong>Site Alerts</strong>, on unless you turn them off. When you open
         a page, its hostname and its address without the query string or
         fragment are sent to look up whether VulnRadar has scanned it, at most
         once every ${Math.round(VULNRADAR.reputationThrottleMs / 1000)} seconds
-        per site. Nothing is sent from a private window, or for localhost, an IP
-        address or an intranet name. The lookup reads existing scans only: it
-        does not start a scan and does not store the address. Turn off both Site
-        Alerts switches to stop it everywhere, or mute a single site from its
-        card. <br /><br />
-        Responses (findings, severity counts) are cached in
-        <code>extension storage</code> on this device so the popup can show
-        recent scans without re-querying. They are never synced across devices.
-        Nothing is sent to any other origin. The extension has no analytics, no
-        telemetry, no third-party scripts. It does not run in private windows.
-        <br /><br />
+        per site. A path with a secret in it is cut to the site's root. Nothing
+        is sent from a private window, or for localhost, an IP address, a name
+        with no dot or one ending in .local, .internal, .lan, .test or
+        .home.arpa; another internal name with a dot, such as wiki.company.com,
+        is sent like any public site. The lookup reads existing scans only: it
+        does not start a scan. Turn off both Site Alerts switches to stop it
+        everywhere, or mute a single site from its card. <br /><br />
+        Responses (findings, severity counts), the addresses you scanned, the
+        sites Site Alerts looked up and your account details (email, name, plan)
+        are kept in <code>extension storage</code> on this device so the popup
+        can show recent scans without re-querying. They are never synced across
+        devices, and signing out removes the scan data. Nothing is sent to any
+        other origin. The extension has no analytics, no telemetry, no
+        third-party scripts. It does not run in private windows. <br /><br />
         <strong>What runs on the pages you visit.</strong> A small script loads
         on every web page (http and https only) so it can show the site alert
         card and the scan status badge. It also checks, on this device only,
