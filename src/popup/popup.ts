@@ -1010,7 +1010,7 @@ async function openInTab() {
   const target =
     browser.runtime.getURL("popup.html") +
     "?fulltab=1" +
-    (state.url ? `&url=${encodeURIComponent(state.url)}` : "");
+    (state.url ? `&url=${encodeURIComponent(scanRecordUrl(state.url))}` : "");
   await browser.tabs.create({ url: target });
   closePopupWindow();
 }
