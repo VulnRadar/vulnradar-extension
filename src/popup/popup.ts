@@ -570,7 +570,8 @@ function ResultPanel(r: ScanResult, isStale: boolean): TemplateResult {
       ${r.scanHistoryId ? ExportBar(r) : null}
       <div class="result-footer">
         <span
-          >${formatCount(r.findings.length)} findings &middot;
+          >${formatCount(r.findings.length)}
+          ${r.findings.length === 1 ? "finding" : "findings"} &middot;
           ${formatDuration(r.duration)}</span
         >
         <a
