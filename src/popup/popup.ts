@@ -17,6 +17,7 @@ import { api } from "../lib/api";
 import {
   fetchHistoryFromServer,
   getHistory,
+  scanRecordUrl,
   shouldRefetchHistory,
 } from "../lib/scan";
 import type { ScanOutcome } from "../lib/scan";
@@ -1009,7 +1010,7 @@ async function openInTab() {
   const target =
     browser.runtime.getURL("popup.html") +
     "?fulltab=1" +
-    (state.url ? `&url=${encodeURIComponent(state.url)}` : "");
+    (state.url ? `&url=${encodeURIComponent(scanRecordUrl(state.url))}` : "");
   await browser.tabs.create({ url: target });
   closePopupWindow();
 }
@@ -1346,7 +1347,7 @@ async function init() {
   // running, just finished, or nothing to do with this tab at all. The
   // URL match is required in every branch so an unrelated in-flight or
   // just-finished scan for some other tab never bleeds into this popup.
-  const tabUrl = state.url;
+  const tabUrl = state.url ? scanRecordUrl(state.url) : null;
   const inProgress =
     tabUrl && storage.scanInProgress?.url === tabUrl
       ? storage.scanInProgress
