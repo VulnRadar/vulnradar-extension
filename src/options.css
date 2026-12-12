@@ -419,7 +419,7 @@ textarea.input {
 }
 
 /* The selected-state edge is what 1.4.11 asks about, and --vr-primary is
-   2.0:1 against the page on the light theme. --vr-primary-text is 4.56:1. */
+   2.0:1 against the page on the light theme. --vr-primary-text is 5.29:1. */
 .checkbox.checked {
   border-color: var(--vr-primary-text);
   box-shadow: inset 0 0 0 1px var(--vr-primary-text);
@@ -805,7 +805,7 @@ textarea.input {
 
 /* The selected corner, SC 1.4.11: the brand blue fill measured 2.0:1 against
    the picker's own background, so the state was carried almost entirely by the
-   scale bump. --vr-primary-text is 4.56:1. */
+   scale bump. --vr-primary-text is 5.29:1. */
 .corner-btn.active {
   background: var(--vr-primary-text);
   border-color: var(--vr-primary-text);

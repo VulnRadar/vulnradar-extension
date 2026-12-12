@@ -49,6 +49,7 @@ import {
   claimAutoScan,
   noteAutoScanRan,
   runScanSafe,
+  scanRecordUrl,
   shouldAutoScanPolicy,
 } from "../lib/scan";
 import type { ScanOutcome } from "../lib/scan";
@@ -632,8 +633,9 @@ async function handleScanUrl(url: string, mode?: ScanMode): Promise<unknown> {
   // the popup document immediately, but this background context keeps
   // running) can tell on reopen that a scan for this tab's URL is still
   // in flight, instead of showing stale/idle state.
+  const recordUrl = scanRecordUrl(url);
   await set("scanInProgress", {
-    url,
+    url: recordUrl,
     mode: effectiveMode,
     startedAt: Date.now(),
   });
@@ -653,7 +655,7 @@ async function handleScanUrl(url: string, mode?: ScanMode): Promise<unknown> {
     // exactly what happened even if the popup that requested this scan was
     // closed before the sendMessage response ever reached it.
     await set("lastScanCompletion", {
-      url,
+      url: recordUrl,
       finishedAt: Date.now(),
       outcome: outcome.ok
         ? { ok: true, result: outcome.result }

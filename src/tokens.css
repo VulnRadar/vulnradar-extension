@@ -26,7 +26,7 @@
   --vr-border: #bec6d0;
   --vr-input: #67788e;
   --vr-primary: #60a5fa;
-  --vr-primary-text: #065ac1;
+  --vr-primary-text: #0658bc;
   --vr-primary-fg: #14181f;
   --vr-success: #126932;
   --vr-warning: #7f5305;
@@ -36,13 +36,13 @@
     0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
   --vr-sev-critical: #9b0d0d;
   --vr-sev-high: #8b3c04;
-  --vr-sev-medium: #806105;
-  --vr-sev-low: #0a63bd;
+  --vr-sev-medium: #6c5204;
+  --vr-sev-low: #0854a0;
   --vr-sev-info: #5e6573;
   --vr-sev-critical-text: #9b0d0d;
   --vr-sev-high-text: #8b3c04;
-  --vr-sev-medium-text: #715604;
-  --vr-sev-low-text: #0959aa;
+  --vr-sev-medium-text: #6c5204;
+  --vr-sev-low-text: #0854a0;
   --vr-sev-info-text: #5e6573;
 }
 
@@ -58,21 +58,21 @@
     --vr-primary: #60a5fa;
     --vr-primary-text: #60a5fa;
     --vr-primary-fg: #0c0e12;
-    --vr-success: #22c55e;
-    --vr-warning: #f5a623;
+    --vr-success: #22c35d;
+    --vr-warning: #f59f0a;
     --vr-danger: #f87272;
     --vr-info: #909cad;
     --vr-shadow-overlay:
       0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
     --vr-sev-critical: #ef4444;
-    --vr-sev-high: #f97316;
+    --vr-sev-high: #f97415;
     --vr-sev-medium: #e7b008;
-    --vr-sev-low: #2a8ff4;
-    --vr-sev-info: #7b899e;
+    --vr-sev-low: #429cf5;
+    --vr-sev-info: #7b899d;
     --vr-sev-critical-text: #f15b5b;
-    --vr-sev-high-text: #f97316;
+    --vr-sev-high-text: #f97415;
     --vr-sev-medium-text: #e7b008;
-    --vr-sev-low-text: #2a8ff4;
+    --vr-sev-low-text: #429cf5;
     --vr-sev-info-text: #7e8ca0;
   }
 }
@@ -86,7 +86,7 @@
   --vr-border: #bec6d0;
   --vr-input: #67788e;
   --vr-primary: #60a5fa;
-  --vr-primary-text: #065ac1;
+  --vr-primary-text: #0658bc;
   --vr-primary-fg: #14181f;
   --vr-success: #126932;
   --vr-warning: #7f5305;
@@ -96,13 +96,13 @@
     0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08);
   --vr-sev-critical: #9b0d0d;
   --vr-sev-high: #8b3c04;
-  --vr-sev-medium: #806105;
-  --vr-sev-low: #0a63bd;
+  --vr-sev-medium: #6c5204;
+  --vr-sev-low: #0854a0;
   --vr-sev-info: #5e6573;
   --vr-sev-critical-text: #9b0d0d;
   --vr-sev-high-text: #8b3c04;
-  --vr-sev-medium-text: #715604;
-  --vr-sev-low-text: #0959aa;
+  --vr-sev-medium-text: #6c5204;
+  --vr-sev-low-text: #0854a0;
   --vr-sev-info-text: #5e6573;
 }
 
@@ -117,21 +117,21 @@
   --vr-primary: #60a5fa;
   --vr-primary-text: #60a5fa;
   --vr-primary-fg: #0c0e12;
-  --vr-success: #22c55e;
-  --vr-warning: #f5a623;
+  --vr-success: #22c35d;
+  --vr-warning: #f59f0a;
   --vr-danger: #f87272;
   --vr-info: #909cad;
   --vr-shadow-overlay:
     0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
   --vr-sev-critical: #ef4444;
-  --vr-sev-high: #f97316;
+  --vr-sev-high: #f97415;
   --vr-sev-medium: #e7b008;
-  --vr-sev-low: #2a8ff4;
-  --vr-sev-info: #7b899e;
+  --vr-sev-low: #429cf5;
+  --vr-sev-info: #7b899d;
   --vr-sev-critical-text: #f15b5b;
-  --vr-sev-high-text: #f97316;
+  --vr-sev-high-text: #f97415;
   --vr-sev-medium-text: #e7b008;
-  --vr-sev-low-text: #2a8ff4;
+  --vr-sev-low-text: #429cf5;
   --vr-sev-info-text: #7e8ca0;
 }
 

@@ -17,6 +17,7 @@ import { api } from "../lib/api";
 import {
   fetchHistoryFromServer,
   getHistory,
+  scanRecordUrl,
   shouldRefetchHistory,
 } from "../lib/scan";
 import type { ScanOutcome } from "../lib/scan";
@@ -570,7 +571,8 @@ function ResultPanel(r: ScanResult, isStale: boolean): TemplateResult {
       ${r.scanHistoryId ? ExportBar(r) : null}
       <div class="result-footer">
         <span
-          >${formatCount(r.findings.length)} findings &middot;
+          >${formatCount(r.findings.length)}
+          ${r.findings.length === 1 ? "finding" : "findings"} &middot;
           ${formatDuration(r.duration)}</span
         >
         <a
@@ -1009,7 +1011,7 @@ async function openInTab() {
   const target =
     browser.runtime.getURL("popup.html") +
     "?fulltab=1" +
-    (state.url ? `&url=${encodeURIComponent(state.url)}` : "");
+    (state.url ? `&url=${encodeURIComponent(scanRecordUrl(state.url))}` : "");
   await browser.tabs.create({ url: target });
   closePopupWindow();
 }
@@ -1346,7 +1348,7 @@ async function init() {
   // running, just finished, or nothing to do with this tab at all. The
   // URL match is required in every branch so an unrelated in-flight or
   // just-finished scan for some other tab never bleeds into this popup.
-  const tabUrl = state.url;
+  const tabUrl = state.url ? scanRecordUrl(state.url) : null;
   const inProgress =
     tabUrl && storage.scanInProgress?.url === tabUrl
       ? storage.scanInProgress
