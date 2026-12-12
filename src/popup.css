@@ -66,7 +66,7 @@ main {
 a {
   /* --vr-primary is the button FILL, not a text colour: on the light theme it
      measures 2.0:1 against the page. --vr-primary-text is the same hue at a
-     lightness that clears SC 1.4.3 (4.56:1 on bg, 5.15:1 on card), and is
+     lightness that clears SC 1.4.3 (5.29:1 on bg, 5.97:1 on card), and is
      identical to --vr-primary in dark mode where the brand blue already reads
      at 7.6:1. See src/lib/tokens.json. */
   color: var(--vr-primary-text);
@@ -1471,6 +1471,11 @@ select:focus-visible,
   flex-wrap: wrap;
   gap: 4px 12px;
   font-size: 11px;
+}
+/* Standing alone in a nav, not inside a sentence, so each link needs a 24px
+   target (WCAG 2.2 SC 2.5.8) like the rest of the controls. */
+.legal-links a {
+  padding: 4px 0;
 }
 /* The popup footer is laid out bottom up; this keeps the policy links under
    its buttons, in the order the keyboard reaches them. */

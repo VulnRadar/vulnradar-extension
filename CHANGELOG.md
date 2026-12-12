@@ -19,9 +19,12 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 - The on-page card's "Turn off" button is now "Alert settings" and opens the Site Alerts settings. A page can lay a decoy over a button in its own document, so a click there can no longer switch anything off.
 - The script that runs in web pages no longer reads the extension's storage, where the API key is kept, and where the browser supports it (Chrome does) it is locked out of it. The corner for the card now comes with each message from the background. The "Scanning" badge moved into a closed shadow root, so a page cannot read it or plant a lookalike.
 - Refreshed the popup, settings, welcome page and site alert card, and fixed centred settings headings, wrapped popup footer buttons and a left-pinned full-tab view.
+- Colours follow the website's current theme: the light theme's medium and low severity colours are darker, the dark theme's high, low and info severity colours and the success and warning colours are slightly different, and the light theme's link and focus colour is a little darker. Every pair still clears its contrast floor in both themes.
+- The Terms, Privacy and Acceptable use links in the popup, Options and welcome page are 24 pixels tall, so they are easier to hit.
 
 ### Fixed
 
+- The result card said "1 findings" for a single finding.
 - The packaged notices now include the full licence texts for lit-html, the Lucide radar icon the extension's icon is built on, and the bundler's helper code.
 - Signing out, or a key the server rejects, now also removes the scan history, results and Site Alerts lookups stored on this device. A key for a different account no longer inherits the first account's data, and a scan that finishes after you sign out is not saved.
 

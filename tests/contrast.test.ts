@@ -360,7 +360,7 @@ describe("severity ramp stays an ordered scale", () => {
     // strict monotonic order across all five, because the ramp is not one and
     // is not meant to be: globals.css leaves medium, low and info at their
     // shared contrast ceiling, and medium is fractionally LIGHTER than low
-    // (they sit 1.028:1 apart). Writing the stricter assertion here would be
+    // (they sit 1.022:1 apart). Writing the stricter assertion here would be
     // asserting a property the design does not claim, and the next person to
     // touch the ramp would have to weaken a test to make a correct change.
     //
