@@ -165,6 +165,22 @@ describe("the router refuses what the sender may not send", () => {
     expect(storageData.lastScanCompletion).toBeTruthy();
   });
 
+  it("keeps no fragment or password in the scan record it leaves on the device", async () => {
+    seedAuth();
+    installFetch();
+    const router = await boot();
+    await deliver(
+      router,
+      {
+        kind: "scan:url",
+        url: "https://me:pw@example.com/p?q=1#access_token=SECRET",
+      },
+      POPUP,
+    );
+    const kept = (storageData.lastScanCompletion as { url: string }).url;
+    expect(kept).toBe("https://example.com/p?q=1");
+  });
+
   it("rejects a non-http address from the popup with a plain message", async () => {
     seedAuth();
     const net = installFetch();

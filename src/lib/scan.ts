@@ -85,6 +85,19 @@ export function normalizeUrl(input: string): string {
 }
 
 /**
+ * The address a scan record is kept under on the device: what a scan sends,
+ * so a fragment or a user name and password in the tab's address are never
+ * written to storage. An address that will not parse is returned as it is.
+ */
+export function scanRecordUrl(input: string): string {
+  try {
+    return normalizeUrl(input);
+  } catch {
+    return input;
+  }
+}
+
+/**
  * Auto-scan policy check: should this URL be auto-scanned?
  * Returns null to proceed, or a string reason why it was skipped.
  *
