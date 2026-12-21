@@ -472,8 +472,9 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
     ...(input.settings.portScan && !unattended ? { portScan: true } : {}),
   };
 
-  // The plan's daily scan count comes in the start response's quota block.
-  // The X-RateLimit-* headers describe the key's request budget instead.
+  // The plan's daily scan count comes in a quick scan's start response, in
+  // its quota block. The X-RateLimit-* headers describe the key's request
+  // budget instead.
   const { result, quota } = await withScanKeepAlive(async () => {
     const deep = mode === "deep";
     const started = deep
@@ -487,7 +488,9 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
         ? "The crawl scan is taking longer than expected. Check History on the VulnRadar site shortly for the result."
         : "The scan is taking longer than expected. Check History on the VulnRadar site shortly for the result.",
     );
-    return { result: done, quota: started.body.quota };
+    // A crawl is charged page by page after this reply, so its quota block
+    // still shows the count from before the crawl and would be wrong.
+    return { result: done, quota: deep ? undefined : started.body.quota };
   });
 
   // Signed out, or switched to another account, while this scan ran: its result

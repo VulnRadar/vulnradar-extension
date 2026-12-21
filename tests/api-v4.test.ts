@@ -35,6 +35,12 @@ describe("a scan on API v4", () => {
     });
   });
 
+  it("does not cache a crawl's quota, which is charged after the reply", async () => {
+    installFetch();
+    await runScan({ ...SCAN, mode: "deep" });
+    expect(storageData.rateLimitInfo).toBeUndefined();
+  });
+
   it("keeps null as unlimited", async () => {
     installFetch({
       quota: {

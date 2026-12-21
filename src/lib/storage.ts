@@ -239,6 +239,11 @@ export const DERIVED_CACHE_KEYS: readonly (keyof StorageShape)[] = [
   "offeredScans",
 ];
 
+const KEPT_ON_BUMP: ReadonlySet<string> = new Set([
+  "autoScannedAt",
+  "offeredScans",
+]);
+
 /** Drops everything cached from an account's scans: its history, results and
  *  Site Alerts lookups. The user's own settings and mute lists stay. */
 export async function clearDerivedCaches(): Promise<void> {
@@ -279,11 +284,15 @@ export async function loadAll(): Promise<StorageShape> {
     typeof raw.schemaVersion === "number" &&
     raw.schemaVersion < STORAGE_SCHEMA_VERSION
   ) {
-    await browser.storage.local.remove([...DERIVED_CACHE_KEYS]);
+    // The auto-scan cooldowns and offered scans hold no scan result, so a
+    // bump keeps them: clearing them would make auto-scan run again on every
+    // site it just scanned, each run costing a daily scan.
+    const stale = DERIVED_CACHE_KEYS.filter((key) => !KEPT_ON_BUMP.has(key));
+    await browser.storage.local.remove([...stale]);
     await browser.storage.local.set({
       schemaVersion: STORAGE_SCHEMA_VERSION,
     });
-    for (const key of DERIVED_CACHE_KEYS) delete raw[key];
+    for (const key of stale) delete raw[key];
     raw.schemaVersion = STORAGE_SCHEMA_VERSION;
   } else if (typeof raw.schemaVersion !== "number") {
     // Nothing stamped this profile. Before 0.2.3 the version was written only

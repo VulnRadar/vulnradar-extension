@@ -63,8 +63,13 @@ describe("loadAll after a schema bump", () => {
 
     const loaded = await loadAll();
 
+    // The auto-scan cooldowns hold no scan result, so a bump keeps them.
+    const kept = ["autoScannedAt", "offeredScans"];
     for (const key of DERIVED_CACHE_KEYS) {
-      expect(key in storageData, `${key} should be gone`).toBe(false);
+      expect(
+        key in storageData,
+        `${key} should be ${kept.includes(key) ? "kept" : "gone"}`,
+      ).toBe(kept.includes(key));
     }
     expect(storageData.auth).toBeTruthy();
     expect(storageData.settings).toMatchObject({ autoScan: "onPageLoad" });

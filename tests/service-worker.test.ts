@@ -81,13 +81,13 @@ describe("the router refuses what the sender may not send", () => {
     expect(
       await deliver(
         router,
-        { kind: "report:export", id: 1, format: "pdf", host: "x" },
+        { kind: "report:export", id: "a".repeat(32), format: "pdf", host: "x" },
         page,
       ),
     ).toBeUndefined();
 
     expect(net.scans()).toHaveLength(0);
-    expect(net.to("/api/v4/history/1/report")).toHaveLength(0);
+    expect(net.to(`/api/v4/history/${"a".repeat(32)}/report`)).toHaveLength(0);
     expect(fake.downloads.download).not.toHaveBeenCalled();
     expect(storageData.scanInProgress ?? null).toBeNull();
   });
@@ -457,7 +457,7 @@ describe("before the scanning rules are agreed to", () => {
         verdict: "caution",
         severityCounts: { critical: 0, high: 1, medium: 0, low: 0, info: 0 },
         lastScannedAt: "2026-10-26T12:00:00.000Z",
-        scanId: 5,
+        scanId: "a".repeat(32),
       },
     });
     seedAuth();

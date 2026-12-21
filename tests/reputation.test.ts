@@ -36,7 +36,7 @@ const KNOWN_EXACT: ReputationResponse = {
   verdict: "safe",
   severityCounts: { critical: 0, high: 0, medium: 1, low: 0, info: 0 },
   lastScannedAt: "2026-10-01T00:00:00.000Z",
-  scanId: 9,
+  scanId: "b".repeat(32),
   matchType: "exact",
   scannedUrl: "https://example.com/a",
 };
@@ -120,7 +120,7 @@ describe("the reputation cache", () => {
     expect(Object.keys(cache)).toEqual(["https://example.com/a"]);
     expect(
       await getCachedReputation("example.com", "https://example.com/a"),
-    ).toMatchObject({ scanId: 9 });
+    ).toMatchObject({ scanId: "b".repeat(32) });
     // A different page on the same host does not inherit it.
     expect(
       await getCachedReputation("example.com", "https://example.com/b"),
