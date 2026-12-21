@@ -2,7 +2,9 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - Unreleased
+
+Needs a VulnRadar server on 4.0 or later (vulnradar.dev is). The date is set when it is released.
 
 ### Added
 
@@ -11,6 +13,10 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 
 ### Changed
 
+- The extension talks to API v4 instead of v3, which VulnRadar retires about six months after 4.0. Scans, history, the key check, Site Alerts lookups and report downloads use the v4 addresses. A server older than 4.0 no longer works with this version, so a build for your own instance needs it on 4.0 or later.
+- The daily scan count in the popup comes from the scan's own quota, where an unlimited plan has no limit, so it no longer depends on the response headers, which now describe the key's request budget.
+- Plan names follow the new plans (Free, Pro, Team and Business).
+- Saved scan results, history and Site Alerts lookups are cleared once on the update, because their shape changed. Settings, mute lists and the key stay.
 - Scans you start no longer send the part of an address after # or a user name and password in it, and the record of a running or just finished scan kept on the device no longer holds them either.
 - A page whose address holds a secret in its path (a password-reset or magic link) is looked up by its host only, and auto-scan skips it.
 - The auto-scan whitelist matches a host name such as staging.example.com against the site and its subdomains, not against any address that contains it.

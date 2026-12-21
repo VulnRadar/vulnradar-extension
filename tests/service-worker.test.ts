@@ -87,7 +87,7 @@ describe("the router refuses what the sender may not send", () => {
     ).toBeUndefined();
 
     expect(net.scans()).toHaveLength(0);
-    expect(net.to("/api/v3/history/1/report")).toHaveLength(0);
+    expect(net.to("/api/v4/history/1/report")).toHaveLength(0);
     expect(fake.downloads.download).not.toHaveBeenCalled();
     expect(storageData.scanInProgress ?? null).toBeNull();
   });
@@ -109,7 +109,7 @@ describe("the router refuses what the sender may not send", () => {
       }
     }
     expect(
-      net.calls.filter((c) => c.url.pathname !== "/api/v3/auth/me"),
+      net.calls.filter((c) => c.url.pathname !== "/api/v4/auth/me"),
     ).toHaveLength(0);
     expect(storageData.settings ?? null).toBeNull();
     expect(storageData.mutedPatterns ?? null).toBeNull();

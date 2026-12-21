@@ -22,7 +22,10 @@ import {
   type Settings,
 } from "./types";
 
-export const STORAGE_SCHEMA_VERSION = 1;
+// 2: API v4 renamed the history row keys, made scan ids 32 hex characters and
+// moved the daily scan count out of the headers, so every cached copy of the
+// old shapes is dropped (see DERIVED_CACHE_KEYS).
+export const STORAGE_SCHEMA_VERSION = 2;
 
 /** Set by the background while it is running a "scan:url" message (a
  *  manual scan triggered from the popup); cleared when that resolves.
@@ -93,7 +96,7 @@ export interface StorageShape {
    * The popup fell back to a server fetch whenever the local cache was empty.
    * For an account with no scans yet the response IS empty, so the cache
    * stayed empty and every single popup open fetched again. GET
-   * /api/v3/history runs checkApiKeyRateLimit, which INSERTs an api_usage row
+   * /api/v4/history runs checkApiKeyRateLimit, which INSERTs an api_usage row
    * rather than merely reading one, so each of those opens spent a daily scan
    * quota unit. A new Free-tier user could exhaust the day by opening the
    * popup, without ever running a scan.

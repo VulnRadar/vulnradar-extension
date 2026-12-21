@@ -4,7 +4,7 @@
 //
 // Deliberately demo-free: the extension requires an authenticated
 // VulnRadar account. There is no "try without signing up" path.
-// (Compare to /api/v3/demo-scan, which exists in the main app but is
+// (Compare to /api/v4/demo-scan, which exists in the main app but is
 //  not exposed to the extension because anonymous scanning would burn
 //  through the wrong rate-limit pool.)
 
@@ -93,7 +93,7 @@ function App(): TemplateResult {
               </button>
               (or right-click the toolbar icon › Options) and paste the key. The
               extension verifies it against
-              <code>/api/v3/auth/me</code> before saving.
+              <code>/api/v4/auth/me</code> before saving.
             </p>
           </div>
         </li>

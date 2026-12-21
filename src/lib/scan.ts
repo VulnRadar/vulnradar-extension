@@ -8,12 +8,7 @@
 // always proceed regardless of the autoScan setting.
 
 import browser from "webextension-polyfill";
-import {
-  api,
-  apiErrorFallback,
-  VulnRadarApiError,
-  type FetchResult,
-} from "./api";
+import { api, apiErrorFallback, VulnRadarApiError } from "./api";
 import { get, set, update, getApiKey } from "./storage";
 import { VULNRADAR } from "./constants";
 import { looksLikeApiKey } from "./auth";
@@ -24,7 +19,7 @@ import {
   withoutFragment,
 } from "./lookup-url";
 import { classifyScanTarget } from "./scan-target";
-import { DEFAULT_SETTINGS } from "./types";
+import { DEFAULT_SETTINGS, SCAN_ID_PATTERN } from "./types";
 import type {
   RateLimitInfo,
   ScanHistoryRow,
@@ -370,30 +365,30 @@ export interface ScanInput {
 const SCAN_POLL_INTERVAL_MS = 3_000;
 
 /**
- * Neither POST /api/v3/scan nor POST /api/v3/scan/crawl return a finished
- * result anymore -- both start the scan in the background and respond
- * immediately with a job id (see app/api/v3/scan/route.ts and
- * app/api/v3/scan/crawl/route.ts in the main app). This polls
- * GET /api/v3/scan/status/[id] until it reports completed/failed, bounded
+ * Neither POST /api/v4/scan nor POST /api/v4/scan/crawl return a finished
+ * result -- both start the scan in the background and answer 202
+ * immediately with a job id (see app/api/v4/scan/route.ts and
+ * app/api/v4/scan/crawl/route.ts in the main app). This polls
+ * GET /api/v4/scan/status/[id] until it reports completed/failed, bounded
  * by `timeoutMs` (VULNRADAR.scanTimeoutMs for a single-page scan,
  * VULNRADAR.crawlTimeoutMs for a crawl -- matching each mode's own
  * server-side watchdog budget). Previously runScan() treated the
- * immediate {scanId, status: "running"} response as if it were the
- * finished ScanResult, crashing on result.findings.length -- first found
- * for crawl mode, then found again for quick mode once /api/v3/scan
- * became async too on 2026-08-08.
+ * immediate job-id response as if it were the finished ScanResult,
+ * crashing on result.findings.length.
  */
 const KEY_CHANGED =
   "You signed out or changed your API key while this scan was running.";
 
 async function pollScanUntilDone(
   apiKey: string,
-  scanId: number,
+  scanId: string,
   timeoutMs: number,
   timeoutMessage: string,
-  /** The start response's rate-limit headers; the status poll sends none. */
-  startRateLimit?: FetchResult<unknown>["rateLimit"],
-): Promise<FetchResult<ScanResult>> {
+): Promise<ScanResult> {
+  // The id comes from the server's reply and lands in a request path.
+  if (!SCAN_ID_PATTERN.test(scanId)) {
+    throw new Error("VulnRadar did not return a usable scan id.");
+  }
   const deadline = Date.now() + timeoutMs;
   let consecutiveFailures = 0;
   while (Date.now() < deadline) {
@@ -416,24 +411,9 @@ async function pollScanUntilDone(
     }
     consecutiveFailures = 0;
     const status = poll.body;
-    if (status.status === "completed" && status.result) {
-      // rateLimit from the START response, not from this poll.
-      //
-      // This returned `{ ...poll, body: status.result }`, so the rate-limit
-      // fields came from GET /scan/status, which emits no X-RateLimit headers
-      // at all: it deliberately never charges quota. The response that does
-      // carry them is the POST that started the scan, and it was discarded.
-      // So remaining was always null, the cache was never written, and the
-      // popup's "N remaining today" block and "Unlimited scans" pill have
-      // never rendered for anyone.
-      return {
-        ...poll,
-        rateLimit: startRateLimit ?? poll.rateLimit,
-        body: status.result,
-      };
-    }
+    if (status.status === "completed" && status.result) return status.result;
     if (status.status === "failed") {
-      throw new Error(status.error || "The scan failed.");
+      throw new Error(status.errorMessage || "The scan failed.");
     }
     await new Promise((resolve) => setTimeout(resolve, SCAN_POLL_INTERVAL_MS));
   }
@@ -492,25 +472,22 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
     ...(input.settings.portScan && !unattended ? { portScan: true } : {}),
   };
 
-  const fetchResult = await withScanKeepAlive(async () => {
-    if (mode === "deep") {
-      const started = await api.scanCrawl(apiKey, { ...body, urls: [] });
-      return pollScanUntilDone(
-        apiKey,
-        started.body.scanId,
-        VULNRADAR.crawlTimeoutMs,
-        "The crawl scan is taking longer than expected. Check History on the VulnRadar site shortly for the result.",
-        started.rateLimit,
-      );
-    }
-    const started = await api.scan(apiKey, body);
-    return pollScanUntilDone(
+  // The plan's daily scan count comes in the start response's quota block.
+  // The X-RateLimit-* headers describe the key's request budget instead.
+  const { result, quota } = await withScanKeepAlive(async () => {
+    const deep = mode === "deep";
+    const started = deep
+      ? await api.scanCrawl(apiKey, { ...body, urls: [] })
+      : await api.scan(apiKey, body);
+    const done = await pollScanUntilDone(
       apiKey,
-      started.body.scanId,
-      VULNRADAR.scanTimeoutMs,
-      "The scan is taking longer than expected. Check History on the VulnRadar site shortly for the result.",
-      started.rateLimit,
+      started.body.id,
+      deep ? VULNRADAR.crawlTimeoutMs : VULNRADAR.scanTimeoutMs,
+      deep
+        ? "The crawl scan is taking longer than expected. Check History on the VulnRadar site shortly for the result."
+        : "The scan is taking longer than expected. Check History on the VulnRadar site shortly for the result.",
     );
+    return { result: done, quota: started.body.quota };
   });
 
   // Signed out, or switched to another account, while this scan ran: its result
@@ -519,16 +496,14 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
     throw new Error(KEY_CHANGED);
   }
 
-  const result = fetchResult.body;
-
-  // Cache rate limit info so the popup can show it without re-fetching.
-  if (fetchResult.rateLimit.remaining !== null) {
+  // Cache the quota so the popup can show it without re-fetching. A null
+  // limit is unlimited.
+  const scans = quota?.scans;
+  if (scans) {
     const rl: RateLimitInfo = {
-      remaining: fetchResult.rateLimit.remaining,
-      limit: fetchResult.rateLimit.limit ?? 0,
-      resetsAt: fetchResult.rateLimit.reset
-        ? new Date(fetchResult.rateLimit.reset).toISOString()
-        : null,
+      remaining: scans.remaining,
+      limit: scans.limit,
+      resetsAt: scans.resetsAt,
     };
     await set("rateLimitInfo", rl);
   }
@@ -536,15 +511,13 @@ export async function runScan(input: ScanInput): Promise<ScanResult> {
   // Append to rolling history cache (most recent first)
   const cache = (await get("historyCache")) ?? [];
   const newRow: ScanHistoryRow = {
-    // The opaque id, matching what GET /history returns. Caching the
-    // numeric scanHistoryId here made a locally-scanned row a different
-    // shape from a server-fetched one in the same cache.
-    id: result.scanPublicId ?? "",
+    // The scan's id, matching what GET /history returns.
+    id: result.id ?? "",
     url: result.url,
     summary: result.summary,
-    findings_count: result.findings.length,
+    findingsCount: result.findings.length,
     duration: result.duration,
-    scanned_at: result.scannedAt,
+    scannedAt: result.scannedAt,
     source: "api",
     // runScan only returns once the poll saw a terminal state, and a failed
     // scan throws before reaching here, so a row cached at this point is

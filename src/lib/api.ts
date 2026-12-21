@@ -2,17 +2,16 @@
 //   - Bearer-token authentication
 //   - Timeout (default 30s)
 //   - JSON body serialization
-//   - Rate-limit header capture (X-RateLimit-*) for UI display
 //   - Error normalization (ApiError → thrown Error with .status + .body)
 //
-// All API calls go to VULNRADAR.apiHost (e.g. https://vulnradar.dev/api/v3).
+// All API calls go to VULNRADAR.apiHost (e.g. https://vulnradar.dev/api/v4).
 // The service worker is the only place that imports this module for
 // network calls; the popup/options import the higher-level `auth.ts`
 // and `scan.ts` instead.
 
 import { VULNRADAR } from "./constants";
 import { lookupUrl } from "./lookup-url";
-import { isReportFormat } from "./types";
+import { isReportFormat, SCAN_ID_PATTERN } from "./types";
 import type {
   ApiError,
   ReportFormat,
@@ -28,12 +27,10 @@ export interface FetchResult<T> {
   readonly ok: boolean;
   readonly status: number;
   readonly body: T;
-  readonly rateLimit: {
-    readonly limit: number | null;
-    readonly remaining: number | null;
-    readonly reset: number | null;
-  };
 }
+
+/** The API version every call below goes to. */
+const API = "/api/v4";
 
 export class VulnRadarApiError extends Error {
   readonly status: number;
@@ -134,32 +131,6 @@ function combineSignals(
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
-function parseRateLimit(headers: Record<string, string>) {
-  const num = (k: string) => {
-    const v = headers[k.toLowerCase()];
-    if (v == null) return null;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
-  };
-  return {
-    limit: num("X-RateLimit-Limit"),
-    remaining: num("X-RateLimit-Remaining"),
-    // Date.parse, not Number. The server sends an ISO-8601 string here
-    // (resetsAt in lib/rate-limiting/daily-limits.ts), so Number() gave NaN
-    // and this was always null. It went unnoticed because the caller read
-    // rate limits off the wrong response entirely, so nothing downstream ever
-    // saw a value; fixing that would have surfaced this as a wrong one.
-    reset: (() => {
-      const raw = headers["x-ratelimit-reset"];
-      if (raw == null) return null;
-      const asNumber = Number(raw);
-      if (Number.isFinite(asNumber)) return asNumber;
-      const parsed = Date.parse(raw);
-      return Number.isFinite(parsed) ? parsed : null;
-    })(),
-  };
-}
-
 async function call<T>(
   method: string,
   path: string,
@@ -192,11 +163,6 @@ async function call<T>(
   const status = res.status;
   const text = await res.text();
   const json: unknown = text ? safeJson(text) : null;
-  const responseHeaders: Record<string, string> = {};
-  res.headers.forEach((v, k) => {
-    responseHeaders[k.toLowerCase()] = v;
-  });
-  const rateLimit = parseRateLimit(responseHeaders);
 
   if (!res.ok) {
     const errBody: ApiError =
@@ -206,15 +172,7 @@ async function call<T>(
     throw new VulnRadarApiError(status, errBody);
   }
 
-  return {
-    ok: true,
-    status,
-    body: json as T,
-    rateLimit: {
-      ...rateLimit,
-      reset: rateLimit.reset ? new Date(rateLimit.reset).getTime() : null,
-    },
-  };
+  return { ok: true, status, body: json as T };
 }
 
 function safeJson(text: string): unknown {
@@ -227,7 +185,7 @@ function safeJson(text: string): unknown {
 
 /**
  * Fetch a generated report as raw bytes. Separate from call<T> above
- * because GET /api/v3/history/[id]/report answers with a FILE (a PDF, a
+ * because GET /api/v4/history/[id]/report answers with a FILE (a PDF, a
  * SARIF/JSON document, a Markdown document), not the JSON envelope every
  * other endpoint returns, so it must not be run through safeJson.
  *
@@ -238,17 +196,17 @@ function safeJson(text: string): unknown {
  */
 export async function fetchReport(
   apiKey: string,
-  scanId: number,
+  scanId: string,
   format: ReportFormat,
   timeoutMs: number = VULNRADAR.apiTimeoutMs,
 ): Promise<{ bytes: ArrayBuffer; contentType: string }> {
   // The id lands in the request path and the format in its query, so both are
   // checked here as well as at the message boundary: this is the function that
   // builds the URL, and a value like "../../auth/me" must not get this far.
-  if (!Number.isSafeInteger(scanId) || scanId <= 0 || !isReportFormat(format)) {
+  if (!SCAN_ID_PATTERN.test(scanId) || !isReportFormat(format)) {
     throw new Error("That report cannot be requested.");
   }
-  const url = `${VULNRADAR.apiHost}/api/v3/history/${scanId}/report?format=${encodeURIComponent(format)}`;
+  const url = `${VULNRADAR.apiHost}${API}/history/${scanId}/report?format=${encodeURIComponent(format)}`;
   const res = await send(url, {
     method: "GET",
     headers: { Authorization: `Bearer ${apiKey}` },
@@ -276,20 +234,20 @@ export async function fetchReport(
 
 export const api = {
   me: (apiKey: string) =>
-    call<import("./types").AuthMe>("GET", "/api/v3/auth/me", undefined, apiKey),
+    call<import("./types").AuthMe>("GET", `${API}/auth/me`, undefined, apiKey),
 
   // Public, unauthenticated -- no API key needed. Used to show the connected
   // VulnRadar instance's version in the options page, separate from the
   // extension's own version (read from the manifest).
   version: () => call<VersionResponse>("GET", "/api/version"),
 
-  // Never returns a finished ScanResult -- like /api/v3/scan/crawl, the
+  // Never returns a finished ScanResult -- like /api/v4/scan/crawl, the
   // server starts the scan in the background and responds immediately
   // with a job id. Callers must poll scanStatus() below.
   scan: (apiKey: string, body: ScanRequest) =>
     call<ScanJobStarted>(
       "POST",
-      "/api/v3/scan",
+      `${API}/scan`,
       privateScan(body),
       apiKey,
       undefined,
@@ -305,17 +263,17 @@ export const api = {
   ) =>
     call<ScanJobStarted>(
       "POST",
-      "/api/v3/scan/crawl",
+      `${API}/scan/crawl`,
       privateScan(body),
       apiKey,
       undefined,
       VULNRADAR.apiTimeoutMs,
     ),
 
-  scanStatus: (apiKey: string, scanId: number) =>
+  scanStatus: (apiKey: string, scanId: string) =>
     call<ScanStatusResponse>(
       "GET",
-      `/api/v3/scan/status/${scanId}`,
+      `${API}/scan/status/${scanId}`,
       undefined,
       apiKey,
       undefined,
@@ -325,7 +283,7 @@ export const api = {
   history: (apiKey: string) =>
     call<{ readonly scans: readonly ScanHistoryRow[] }>(
       "GET",
-      "/api/v3/history",
+      `${API}/history`,
       undefined,
       apiKey,
     ),
@@ -345,7 +303,7 @@ export const api = {
     const safeUrl = url ? lookupUrl(url) : null;
     return call<ReputationResponse>(
       "GET",
-      `/api/v3/scan/reputation?host=${encodeURIComponent(host)}` +
+      `${API}/scan/reputation?host=${encodeURIComponent(host)}` +
         (safeUrl ? `&url=${encodeURIComponent(safeUrl)}` : ""),
       undefined,
       apiKey,

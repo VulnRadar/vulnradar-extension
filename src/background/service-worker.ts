@@ -22,7 +22,7 @@
 //       survives that. handleScanUrl() also mirrors its progress/outcome
 //       into storage (scanInProgress / lastScanCompletion) so a popup that
 //       reopens after being closed mid-scan can recover accurate state.
-//     { kind: "report:export", id: number, format, host }
+//     { kind: "report:export", id: string, format, host }
 //   The popup and options pages read and write auth, history and settings
 //   through lib/ modules and chrome.storage directly; nothing sends them here.
 //   From content script:
@@ -813,7 +813,7 @@ function bytesToDataUrl(bytes: ArrayBuffer, contentType: string): string {
 }
 
 async function handleReportExport(
-  id: number,
+  id: string,
   format: ReportFormat,
   host: string,
 ): Promise<{ ok: true } | { error: string }> {

@@ -82,7 +82,7 @@ export interface ScanRequest {
   readonly scanners?: readonly ScannerCategory[];
   /**
    * Opt in to the curated port and service sweep. This is the field the API
-   * actually reads (app/api/v3/scan/route.ts). It replaced a per-service
+   * actually reads (app/api/v4/scan/route.ts). It replaced a per-service
    * `probes: ["ssh:22", ...]` array that the extension went on sending long
    * after every server handler had stopped reading it, which is why the
    * whole Service Probes panel was a no-op. Like active probing, it needs
@@ -116,14 +116,11 @@ export interface ScanResult {
    *  "checked and clean", so a zero-finding result with a non-empty list is
    *  not an all-clear and must not be shown as one. */
   readonly incomplete?: readonly string[];
-  /** The numeric row id. The feedback route needs it; nothing user-facing
-   *  should. Use scanPublicId for links. */
-  readonly scanHistoryId?: number;
-  /** The opaque id the web app's URLs use (?scan=). GET /scan/status returns
-   *  both, and this is the one that matches what GET /history hands back, so
-   *  a row cached from a local scan and one fetched from the server are the
-   *  same shape. */
-  readonly scanPublicId?: string;
+  /** The scan's one id in API v4: 32 hex characters, the same one the web
+   *  app's URLs use (?scan=) and GET /history hands back, so a row cached from
+   *  a local scan and one fetched from the server are the same shape. v3's
+   *  numeric scanHistoryId is gone. */
+  readonly id?: string;
   readonly notes?: string;
   /** Set when the scan followed a redirect away from the requested URL (e.g. a
    *  page behind a login bouncing to /login). Surfaced from the server's
@@ -137,19 +134,34 @@ export interface ScanResult {
   };
 }
 
+/** One window of a quota. A null limit or remaining means unlimited. */
+export interface QuotaWindow {
+  readonly limit: number | null;
+  readonly used: number;
+  readonly remaining: number | null;
+  readonly resetsAt: string;
+}
+
+/** The quota block a scan start answers with; scans is the plan's daily count. */
+export interface Quota {
+  readonly scans: QuotaWindow;
+  readonly requests: QuotaWindow | null;
+}
+
 /**
- * POST /api/v3/scan/crawl never returns a finished ScanResult directly --
- * a crawl can take minutes (many pages), so the server kicks off the work
- * and responds immediately with just an id to poll. GET
- * /api/v3/scan/status/[id] (see app/api/v3/scan/status/[id]/route.ts) is
- * the only way to learn the outcome.
+ * POST /api/v4/scan and /scan/crawl never return a finished ScanResult: a
+ * crawl can take minutes, so the server answers 202 at once with just an id
+ * to poll. GET /api/v4/scan/status/[id] is the only way to learn the outcome.
  */
 export interface ScanJobStarted {
-  readonly scanId: number;
-  readonly status: "running";
+  readonly id: string;
+  readonly status: "pending";
+  /** Left out when the server could not read the figures. */
+  readonly quota?: Quota;
 }
 
 export interface ScanStatusResponse {
+  readonly id: string;
   readonly status: "pending" | "running" | "completed" | "failed";
   readonly currentCategory: string | null;
   readonly categoriesCompleted: number;
@@ -158,11 +170,11 @@ export interface ScanStatusResponse {
   /** Present only once status === "completed". */
   readonly result?: ScanResult;
   /** Present only once status === "failed". */
-  readonly error?: string;
+  readonly errorMessage?: string;
 }
 
 /**
- * Report formats GET /api/v3/history/[id]/report accepts. Mirrors that
+ * Report formats GET /api/v4/history/[id]/report accepts. Mirrors that
  * route's own FORMATS list; the extension exposes the four a person would
  * plausibly want from a popup (the server also accepts "markdown" as an
  * alias for "md", and "compliance", neither of which needs its own button).
@@ -185,27 +197,25 @@ export function isReportFormat(value: unknown): value is ReportFormat {
   );
 }
 
+/** A v4 scan id: 32 lowercase hex characters, the only form its paths accept. */
+export const SCAN_ID_PATTERN = /^[0-9a-f]{32}$/;
+
 export interface ScanHistoryRow {
   /**
    * The scan's opaque public id, a 32-character hex string.
    *
-   * This was typed `number`, which is what GET /api/v3/history returned
-   * before scan ids became non-guessable. The API selects
-   * `sh.public_id AS id` now. The popup guarded on `id > 0`, which is false
-   * for a hex string, so every row in Recent Scans opened /dashboard instead
-   * of the scan the user clicked. Only an unchecked `json as T` cast in the
-   * fetch layer let the wrong type through.
+   * The only id a scan has in API v4, and the only one its paths accept.
    */
   readonly id: string;
   readonly url: string;
   readonly summary: ScanSummary;
-  readonly findings_count: number;
+  readonly findingsCount: number;
   readonly duration: number;
-  readonly scanned_at: string;
+  readonly scannedAt: string;
   readonly source: "web" | "api";
   /**
    * Present so a scan that never finished is not drawn as a clean one. A
-   * pending or failed row carries `summary: {}`, `findings_count: 0` and
+   * pending or failed row carries `summary: {}`, `findingsCount: 0` and
    * `duration: 0`, which is indistinguishable from a real zero-finding
    * result unless you read this.
    */
@@ -214,13 +224,13 @@ export interface ScanHistoryRow {
   readonly tags: readonly { readonly tag: string; readonly source: string }[];
 }
 
-export type Plan =
-  "free" | "core_supporter" | "pro_supporter" | "elite_supporter";
+export type Plan = "free" | "pro" | "team" | "business";
 export type Role = "user" | "support" | "moderator" | "admin";
 export type ScanMode = "quick" | "deep";
 
-// GET /api/version is public (no API key) -- see app/api/version/route.ts in
-// the main repo. Only the fields the extension actually reads are declared.
+// GET /api/version is public (no API key) and not versioned -- see
+// app/api/version/route.ts in the main repo. Only the fields the extension
+// actually reads are declared.
 export interface VersionResponse {
   readonly current: string;
 }
@@ -342,7 +352,7 @@ export interface AuthState {
 
 /**
  * Mirrors ScanReputationResponse from
- * app/api/v3/scan/reputation/route.ts verbatim -- field names and
+ * app/api/v4/scan/reputation/route.ts verbatim -- field names and
  * null-vs-value semantics are a contract with that endpoint.
  */
 export interface ReputationSeverityCounts {
@@ -364,7 +374,8 @@ export interface ReputationResponse {
   readonly verdict: SafetyVerdict | null;
   readonly severityCounts: ReputationSeverityCounts | null;
   readonly lastScannedAt: string | null;
-  readonly scanId: number | null;
+  /** The source scan's id (32 hex characters). */
+  readonly scanId: string | null;
   /**
    * "exact" when the result is a scan of the precise page asked about, "host"
    * when it is the host-level fallback: a scan of a DIFFERENT page on the same
@@ -384,17 +395,17 @@ export interface ReputationResponse {
   readonly scannedUrl?: string | null;
 }
 
+/** The plan's daily scans, from a scan start's quota. A null limit is unlimited. */
 export interface RateLimitInfo {
-  readonly remaining: number;
-  readonly limit: number;
+  readonly remaining: number | null;
+  readonly limit: number | null;
   readonly resetsAt: string | null;
 }
 
+/** Every v4 error: a sentence, a code from a closed list, and the request id. */
 export interface ApiError {
   readonly error: string;
   readonly code?: string;
-  readonly limit?: number;
-  readonly used?: number;
-  readonly remaining?: number;
-  readonly resets_at?: string;
+  readonly requestId?: string;
+  readonly details?: Readonly<Record<string, unknown>>;
 }
