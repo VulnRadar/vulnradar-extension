@@ -58,8 +58,8 @@ function App(): TemplateResult {
               <a href="${VULNRADAR.apiHost}" target="_blank" rel="noreferrer"
                 >${VULNRADAR.apiHost}</a
               >
-              if you don't already have one. The free plan runs every check, with
-              no card.
+              if you don't already have one. The free plan runs every check,
+              with no card.
             </p>
           </div>
         </li>
