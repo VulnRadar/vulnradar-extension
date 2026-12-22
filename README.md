@@ -118,4 +118,4 @@ Copyright (C) 2026 the VulnRadar authors. Licensed under the [GNU General Public
 
 Both store packages carry the license and the notices in [THIRD-PARTY.md](THIRD-PARTY.md) for the MPL-2.0 (`webextension-polyfill`) and BSD-3-Clause (`lit-html`) code built into them.
 
-Made by [RejectModders](https://github.com/RejectModders). Hosted by [WSLATL](https://wslatl.com).
+VulnRadar, operated by [WSLATL LLC](https://wslatl.com) (a Missouri limited liability company, doing business as VulnRadar). Made by [RejectModders](https://github.com/RejectModders).

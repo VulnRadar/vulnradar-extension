@@ -6,7 +6,7 @@ Only the latest release of the extension receives security fixes.
 
 ## Reporting a vulnerability
 
-Please do not open a public issue for a security vulnerability.
+Please do not open a public issue for a security vulnerability. Reports go to VulnRadar, operated by WSLATL LLC (a Missouri limited liability company, doing business as VulnRadar).
 
 Email **security@vulnradar.dev** with the subject `[SECURITY] <short description>`. We acknowledge within 48 hours and aim to give a first assessment within 5 business days. Public disclosure is coordinated with the reporter, typically after 90 days.
 

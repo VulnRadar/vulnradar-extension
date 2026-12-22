@@ -10,6 +10,7 @@ Needs a VulnRadar server on 4.0 or later (vulnradar.dev is). The date is set whe
 
 - A one-time agreement before the extension sends any page address: only scan sites you own or have permission to test, the responsibility is yours, and you accept the Terms, Privacy Policy and Acceptable Use Policy. The welcome page, popup and Options ask until you agree. After an update the welcome page opens if you have not agreed yet, and scans and Site Alerts wait until you do.
 - Links to those three policies in the popup, Options and the welcome page. The agreement links the sentences on permission, responsibility and liability to the Acceptable Use Policy and Terms sections that explain them.
+- The popup, Options and the welcome page say that VulnRadar is operated by WSLATL LLC, and so do the README and security policy. A build for your own instance leaves the line out.
 
 ### Changed
 
