@@ -9,7 +9,7 @@
 
 import browser from "webextension-polyfill";
 import type { ScanResult } from "./types";
-import { CLEAN_SOLID, SEVERITY_SOLID } from "./tokens";
+import { CLEAN_SOLID, SEVERITY_SOLID, THEMES } from "./tokens";
 
 export type ScoreTier = "unsafe" | "caution" | "safe";
 
@@ -38,9 +38,10 @@ export function tierForScore(score: number): ScoreTier {
  * re-deriving its own thresholds.
  */
 export function colorForScore(score: number): string {
-  // Same ramp as everywhere else (lib/tokens.json), not a private copy.
+  // Same ramp as everywhere else (lib/tokens.json), not a private copy, except
+  // unsafe: dark critical is a pale pink, too weak a signal as a badge fill.
   const SOLID: Record<ScoreTier, string> = {
-    unsafe: SEVERITY_SOLID.critical,
+    unsafe: THEMES.light.danger,
     caution: SEVERITY_SOLID.medium,
     safe: CLEAN_SOLID,
   };
@@ -56,7 +57,7 @@ export function colorForScore(score: number): string {
  * colorForScore for its score ring and the number inside it, which on the
  * light theme drew that number at 1.56:1 (caution) and 1.80:1 (safe) against
  * the ring's own centre, under the 3:1 a 24px bold numeral needs. These follow
- * the theme, and measure 4.56:1 to 6.74:1 light, 5.13:1 to 9.76:1 dark.
+ * the theme, and measure 5.35:1 to 6.74:1 light, 8.31:1 to 9.76:1 dark.
  */
 export const TIER_VAR: Record<ScoreTier, string> = {
   unsafe: "var(--vr-sev-critical)",
