@@ -5,23 +5,23 @@
     <title>Store image 4: right-click scan</title>
     <link rel="stylesheet" href="store.css">
     <style>
-      article { margin: 0 34px; padding: 34px 0; border-bottom: 1px solid #222939; }
-      cite { font: normal 13px Consolas, monospace; color: #4ade80; }
-      h2 { margin: 8px 0; font-size: 21px; font-weight: 400; color: #8ab4f8; text-decoration: underline; }
-      article p { font-size: 15px; line-height: 1.6; color: #9aa4b8; }
-      menu { position: absolute; left: 330px; top: 270px; width: 300px; padding: 8px; list-style: none; border: 1px solid #3a4358; border-radius: 12px; background: #232a3a; box-shadow: 0 24px 60px rgb(0 0 0 / 65%); font-size: 15px; }
-      menu li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 7px; }
-      menu li.on { background: #2d4a73; color: #bfdbfe; }
-      menu li.off { margin-top: 8px; padding-top: 14px; border-top: 1px solid #3a4358; border-radius: 0; color: #6f798e; }
+      article { margin: 0 34px; padding: 34px 0; border-bottom: 1px solid var(--border); }
+      cite { font: normal 13px system-ui, sans-serif; color: var(--muted); }
+      h2 { margin: 8px 0; font-size: 21px; font-weight: 500; color: var(--primary); }
+      article p { font-size: 15px; line-height: 1.6; color: var(--muted); }
+      menu { position: absolute; left: 330px; top: 270px; width: 300px; padding: 8px; list-style: none; border: 1px solid var(--border); border-radius: 12px; background: hsl(224 18% 12%); box-shadow: 0 12px 32px rgb(0 0 0 / 45%); font-size: 15px; }
+      menu li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 6px; }
+      menu li.on { background: hsl(213 94% 68% / 16%); color: var(--fg); }
+      menu li.off { margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--border); border-radius: 0; color: hsl(220 8% 45%); }
       menu img { width: 18px; height: 18px; }
     </style>
   </head>
   <body class="flip">
     <section class="copy">
-      <div class="brand"><img src="/icons/icon-128.png" alt="">VULNRADAR</div>
+      <div class="brand"><img src="/favicon.svg" alt="">VulnRadar</div>
       <h1>Or skip the visit. <em>Scan the link instead.</em></h1>
       <p class="lead">Right-click a web link on a search results page, a forum thread or elsewhere, and scan it without opening it first.</p>
-      <p class="note"><b>Useful for links</b> you would rather check before you visit them.</p>
+      <p class="note"><b>No tab opens.</b> The link is scanned from the menu entry.</p>
     </section>
     <div class="window">
       <div class="bar"><i></i><i></i><i></i><div class="address">search.example.com/results?q=free+invoice+template</div></div>
