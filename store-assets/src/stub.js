@@ -10,12 +10,11 @@
     scannedAt: new Date(Date.now() - 120000).toISOString(),
     duration: 2100,
     dangerScore: 6,
-    summary: { critical: 0, high: 2, medium: 1, low: 0, info: 0, total: 3 },
+    summary: { critical: 0, high: 2, medium: 0, low: 0, info: 0, total: 2 },
     id: "0".repeat(32),
     findings: [
       finding("a", "high", "Missing Content-Security-Policy header", "No policy limits where scripts may load from."),
       finding("b", "high", "Session cookie lacks the Secure flag", "The cookie can be sent over plain HTTP."),
-      finding("c", "medium", "Server version disclosed", "The Server header names an exact version."),
     ],
   };
   // Only the theme is set, so everything else shows the shipped defaults.
