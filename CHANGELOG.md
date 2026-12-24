@@ -2,9 +2,9 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [0.3.0] - Unreleased
+## [0.3.0] - 2026-12-24
 
-Needs a VulnRadar server on 4.0 or later (vulnradar.dev is). The date is set when it is released.
+Needs a VulnRadar server on 4.0 or later (vulnradar.dev is).
 
 ### Added
 
