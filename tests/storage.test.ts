@@ -63,8 +63,13 @@ describe("loadAll after a schema bump", () => {
 
     const loaded = await loadAll();
 
+    // The auto-scan cooldowns hold no scan result, so a bump keeps them.
+    const kept = ["autoScannedAt", "offeredScans"];
     for (const key of DERIVED_CACHE_KEYS) {
-      expect(key in storageData, `${key} should be gone`).toBe(false);
+      expect(
+        key in storageData,
+        `${key} should be ${kept.includes(key) ? "kept" : "gone"}`,
+      ).toBe(kept.includes(key));
     }
     expect(storageData.auth).toBeTruthy();
     expect(storageData.settings).toMatchObject({ autoScan: "onPageLoad" });
@@ -131,25 +136,25 @@ describe("loadAll after a schema bump", () => {
 });
 
 describe("loadAll otherwise", () => {
-  it("treats a missing schemaVersion as a fresh install and keeps what is there", async () => {
+  it("keeps the key when the schemaVersion is missing", async () => {
     storageData.auth = { apiKey: `vr_live_${"c".repeat(64)}`, me: {} };
     const loaded = await loadAll();
     expect(loaded.auth).toBeTruthy();
     expect(loaded.settings).toEqual(DEFAULT_SETTINGS);
-    expect(fake.storage.local.remove).not.toHaveBeenCalled();
     expect(fake.storage.local.clear).not.toHaveBeenCalled();
   });
 
-  it("stamps a profile nothing has stamped, so a later bump can find it", async () => {
+  it("drops the old caches of a profile nothing has stamped, and stamps it", async () => {
     seedUserState();
     seedDerivedCaches();
     expect("schemaVersion" in storageData).toBe(false);
-    await loadAll();
+    const loaded = await loadAll();
     expect(storageData.schemaVersion).toBe(STORAGE_SCHEMA_VERSION);
-    // Stamping is a one-key write: nothing the user owns is touched, and the
-    // caches stay (the version already matches this release's shape).
+    // Releases before 0.2.3 left no version, so these caches can be in v3's
+    // shape. Nothing the user owns is touched.
     expect(setCalls).toEqual([["schemaVersion"]]);
-    expect(storageData.historyCache).toEqual([{ id: "x" }]);
+    expect(loaded.historyCache).toEqual([]);
+    expect("historyCache" in storageData).toBe(false);
     expect(storageData.auth).toBeTruthy();
 
     setCalls.length = 0;

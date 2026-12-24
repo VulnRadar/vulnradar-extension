@@ -26,7 +26,7 @@ describe("a scan the extension starts", () => {
   it("is private, for a single page", async () => {
     const net = installFetch();
     await api.scan(API_KEY, REQUEST);
-    expect(net.to("/api/v3/scan")[0]!.body).toMatchObject({
+    expect(net.to("/api/v4/scan")[0]!.body).toMatchObject({
       url: REQUEST.url,
       isPublic: false,
     });
@@ -35,7 +35,7 @@ describe("a scan the extension starts", () => {
   it("is private, for a crawl", async () => {
     const net = installFetch();
     await api.scanCrawl(API_KEY, { ...REQUEST, urls: [] });
-    expect(net.to("/api/v3/scan/crawl")[0]!.body).toMatchObject({
+    expect(net.to("/api/v4/scan/crawl")[0]!.body).toMatchObject({
       isPublic: false,
     });
   });
@@ -47,7 +47,7 @@ describe("a scan the extension starts", () => {
     const asked = { ...REQUEST, isPublic: true } as ScanRequest;
     await api.scan(API_KEY, asked);
     await api.scanCrawl(API_KEY, asked);
-    for (const path of ["/api/v3/scan", "/api/v3/scan/crawl"]) {
+    for (const path of ["/api/v4/scan", "/api/v4/scan/crawl"]) {
       expect(net.to(path)[0]!.body, path).toMatchObject({ isPublic: false });
     }
   });

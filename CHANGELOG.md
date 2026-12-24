@@ -2,15 +2,22 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-24
+
+Needs a VulnRadar server on 4.0 or later (vulnradar.dev is).
 
 ### Added
 
 - A one-time agreement before the extension sends any page address: only scan sites you own or have permission to test, the responsibility is yours, and you accept the Terms, Privacy Policy and Acceptable Use Policy. The welcome page, popup and Options ask until you agree. After an update the welcome page opens if you have not agreed yet, and scans and Site Alerts wait until you do.
 - Links to those three policies in the popup, Options and the welcome page. The agreement links the sentences on permission, responsibility and liability to the Acceptable Use Policy and Terms sections that explain them.
+- The popup, Options and the welcome page say that VulnRadar is operated by WSLATL LLC, and so do the README and security policy. A build for your own instance leaves the line out.
 
 ### Changed
 
+- The extension talks to API v4 instead of v3, which VulnRadar retires about six months after 4.0. Scans, history, the key check, Site Alerts lookups and report downloads use the v4 addresses. A server older than 4.0 no longer works with this version, so a build for your own instance needs it on 4.0 or later.
+- The daily scan count in the popup comes from the scan's own quota, where an unlimited plan has no limit, so it no longer depends on the response headers, which now describe the key's request budget.
+- Plan names follow the new plans (Free, Pro, Team and Business).
+- Saved scan results, history and Site Alerts lookups are cleared once on the update, because their shape changed. Settings, mute lists and the key stay.
 - Scans you start no longer send the part of an address after # or a user name and password in it, and the record of a running or just finished scan kept on the device no longer holds them either.
 - A page whose address holds a secret in its path (a password-reset or magic link) is looked up by its host only, and auto-scan skips it.
 - The auto-scan whitelist matches a host name such as staging.example.com against the site and its subdomains, not against any address that contains it.
@@ -19,7 +26,7 @@ All notable changes to the VulnRadar browser extension. The format follows [Keep
 - The on-page card's "Turn off" button is now "Alert settings" and opens the Site Alerts settings. A page can lay a decoy over a button in its own document, so a click there can no longer switch anything off.
 - The script that runs in web pages no longer reads the extension's storage, where the API key is kept, and where the browser supports it (Chrome does) it is locked out of it. The corner for the card now comes with each message from the background. The "Scanning" badge moved into a closed shadow root, so a page cannot read it or plant a lookalike.
 - Refreshed the popup, settings, welcome page and site alert card, and fixed centred settings headings, wrapped popup footer buttons and a left-pinned full-tab view.
-- Colours follow the website's current theme: the light theme's medium and low severity colours are darker, the dark theme's high, low and info severity colours and the success and warning colours are slightly different, and the light theme's link and focus colour is a little darker. Every pair still clears its contrast floor in both themes.
+- Colours follow the website's current theme: the light theme's medium, low and info severity colours are darker, the dark theme's critical is now a lighter pink-red so it stands apart from high, its high, low and info colours and the success and warning colours are slightly different, and the light theme's link and focus colour is a little darker. Every pair still clears its contrast floor in both themes.
 - The Terms, Privacy and Acceptable use links in the popup, Options and welcome page are 24 pixels tall, so they are easier to hit.
 
 ### Fixed

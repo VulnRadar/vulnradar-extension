@@ -36,7 +36,7 @@ const KNOWN_EXACT: ReputationResponse = {
   verdict: "safe",
   severityCounts: { critical: 0, high: 0, medium: 1, low: 0, info: 0 },
   lastScannedAt: "2026-10-01T00:00:00.000Z",
-  scanId: 9,
+  scanId: "b".repeat(32),
   matchType: "exact",
   scannedUrl: "https://example.com/a",
 };
@@ -120,7 +120,7 @@ describe("the reputation cache", () => {
     expect(Object.keys(cache)).toEqual(["https://example.com/a"]);
     expect(
       await getCachedReputation("example.com", "https://example.com/a"),
-    ).toMatchObject({ scanId: 9 });
+    ).toMatchObject({ scanId: "b".repeat(32) });
     // A different page on the same host does not inherit it.
     expect(
       await getCachedReputation("example.com", "https://example.com/b"),
@@ -267,10 +267,16 @@ describe("snoozing", () => {
 });
 
 describe("fetchReport", () => {
-  it("refuses an id that is not a positive safe integer, without a request", async () => {
+  it("refuses an id that is not 32 lowercase hex characters, without a request", async () => {
     const net = installFetch();
-    for (const id of [0, -3, 1.5, NaN, Number.MAX_SAFE_INTEGER + 1]) {
-      await expect(fetchReport(API_KEY, id, "pdf"), String(id)).rejects.toThrow(
+    for (const id of [
+      "0",
+      "42",
+      "../auth/me",
+      "A".repeat(32),
+      "a".repeat(31),
+    ]) {
+      await expect(fetchReport(API_KEY, id, "pdf"), id).rejects.toThrow(
         /cannot be requested/,
       );
     }
@@ -281,7 +287,7 @@ describe("fetchReport", () => {
     const net = installFetch();
     for (const format of ["html", "pdf&x=1", "../etc", "PDF", ""]) {
       await expect(
-        fetchReport(API_KEY, 5, format as never),
+        fetchReport(API_KEY, "a".repeat(32), format as never),
         format,
       ).rejects.toThrow(/cannot be requested/);
     }
@@ -300,10 +306,10 @@ describe("fetchReport", () => {
         });
       }),
     );
-    const out = await fetchReport(API_KEY, 42, "sarif");
+    const out = await fetchReport(API_KEY, "a".repeat(32), "sarif");
     expect(out.contentType).toBe("application/pdf");
     expect(calls).toEqual([
-      "https://vulnradar.dev/api/v3/history/42/report?format=sarif",
+      `https://vulnradar.dev/api/v4/history/${"a".repeat(32)}/report?format=sarif`,
     ]);
   });
 
@@ -318,8 +324,8 @@ describe("fetchReport", () => {
           }),
       ),
     );
-    await expect(fetchReport(API_KEY, 42, "pdf")).rejects.toBeInstanceOf(
-      VulnRadarApiError,
-    );
+    await expect(
+      fetchReport(API_KEY, "a".repeat(32), "pdf"),
+    ).rejects.toBeInstanceOf(VulnRadarApiError);
   });
 });

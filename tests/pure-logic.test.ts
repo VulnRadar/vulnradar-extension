@@ -126,7 +126,7 @@ describe("category catalog", () => {
 describe("plan labels", () => {
   it("names every known plan and passes an unknown id through", () => {
     expect(planLabel("free")).toBe("Free");
-    expect(planLabel("elite_supporter")).toBe("Elite Supporter");
+    expect(planLabel("team")).toBe("Team");
     // The API can add a plan before the extension knows about it; the pill
     // should show the raw id rather than "undefined".
     expect(planLabel("enterprise" as never)).toBe("enterprise");

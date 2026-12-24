@@ -17,7 +17,7 @@
 // exactly what the handler needs. It is pure (no browser APIs) so the table of
 // who may send what is a unit test.
 
-import { isReportFormat } from "./types";
+import { isReportFormat, SCAN_ID_PATTERN } from "./types";
 import type { ReportFormat, ScanMode } from "./types";
 import { isValidUrlPattern } from "./url-patterns";
 
@@ -55,7 +55,7 @@ export type ValidatedMessage =
     }
   | {
       readonly kind: "report:export";
-      readonly id: number;
+      readonly id: string;
       readonly format: ReportFormat;
       readonly host: string;
     }
@@ -156,11 +156,7 @@ export function validateMessage(
 
     case "report:export": {
       if (!isExtensionPage(sender, ctx)) return null;
-      if (
-        typeof m.id !== "number" ||
-        !Number.isSafeInteger(m.id) ||
-        m.id <= 0
-      ) {
+      if (typeof m.id !== "string" || !SCAN_ID_PATTERN.test(m.id)) {
         return null;
       }
       if (!isReportFormat(m.format)) return null;

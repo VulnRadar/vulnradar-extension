@@ -35,7 +35,7 @@ Scan the site you are on for security problems, from the browser toolbar. Powere
 
 Nothing about a page is sent until you agree, once, to the scanning rules: only scan sites you own or have permission to test, the responsibility is yours, and you accept the [Terms](https://vulnradar.dev/legal/terms), [Privacy Policy](https://vulnradar.dev/legal/privacy) and [Acceptable Use Policy](https://vulnradar.dev/legal/acceptable-use). The welcome page, the popup and Options ask until you do. The extension does not run in private windows.
 
-Requests go to `https://vulnradar.dev/api/v3/*`, or to the instance you build for, with your API key as a Bearer token. Besides the key check, which runs when the browser starts and whenever the popup or Options open, two kinds of request are made without you clicking anything:
+Requests go to `https://vulnradar.dev/api/v4/*`, or to the instance you build for (VulnRadar 4.0 or newer), with your API key as a Bearer token. Besides the key check, which runs when the browser starts and whenever the popup or Options open, two kinds of request are made without you clicking anything:
 
 - **Site Alerts** (on by default): for each public page you open, at most once every 45 seconds per site, the hostname and the page's address **without its query string or fragment**. A path with a secret in it (a long token, a UUID or a JWT as one segment, as in a password-reset link) is cut to the site's root. It reads existing scans only; nothing is scanned. The site name and the address without its query string are kept on this device for a short time so the card can come back. No request is made for `localhost`, an IP address, or a name ending in `.localhost`, `.local`, `.internal`, `.lan`, `.test` or `.home.arpa`, or with no dot at all.
 - **Auto-scan** (off by default): the page address without its fragment. An automatic scan skips the sites of the major search engines (so it does not send searches made there), the same private addresses, and any address with a token, code, key, secret, signature, OTP, reset or session in its query string or a secret in its path, and it never runs active probing or the port sweep, whatever Options says. It runs at most once per site per cooldown (6 hours unless you change it) and at most once per throttle interval across all sites.
@@ -118,4 +118,4 @@ Copyright (C) 2026 the VulnRadar authors. Licensed under the [GNU General Public
 
 Both store packages carry the license and the notices in [THIRD-PARTY.md](THIRD-PARTY.md) for the MPL-2.0 (`webextension-polyfill`) and BSD-3-Clause (`lit-html`) code built into them.
 
-Made by [RejectModders](https://github.com/RejectModders). Hosted by [WSLATL](https://wslatl.com).
+VulnRadar, operated by [WSLATL LLC](https://wslatl.com) (a Missouri limited liability company, doing business as VulnRadar). Made by [RejectModders](https://github.com/RejectModders).

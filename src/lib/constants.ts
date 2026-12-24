@@ -33,9 +33,9 @@ export const VULNRADAR = {
   /** Per-request timeout for quick calls (auth, history, reputation). */
   apiTimeoutMs: 30_000,
   /**
-   * How long runScan() keeps polling GET /api/v3/scan/status for a single-URL
+   * How long runScan() keeps polling GET /api/v4/scan/status for a single-URL
    * scan before it gives up and points the user at History. A poll deadline,
-   * not a request timeout: POST /api/v3/scan answers at once with a job id and
+   * not a request timeout: POST /api/v4/scan answers at once with a job id and
    * every individual request uses apiTimeoutMs. It sits above the server's own
    * watchdog (SCAN_TIMEOUT_SECONDS, default 300s, see
    * lib/scanner/execute-scan.ts) so a slow but successful scan is not reported
@@ -60,8 +60,8 @@ export const VULNRADAR = {
    *  a long window. reportPage() (content/detector.ts) only fires on an
    *  actual navigation/reload, never on SPA client-side routing, so this
    *  isn't guarding against a hot loop - just a genuine double-fire (e.g. a
-   *  redirect chain). GET /api/v3/scan/reputation's own server-side rate
-   *  limit (100/hour per user, see app/api/v3/scan/reputation/route.ts) is
+   *  redirect chain). GET /api/v4/scan/reputation's own server-side rate
+   *  limit (100/hour per user, see app/api/v4/scan/reputation/route.ts) is
    *  the real backstop against abuse. */
   reputationThrottleMs: 45 * 1000,
   /** How recently a background-run manual scan must have finished for a

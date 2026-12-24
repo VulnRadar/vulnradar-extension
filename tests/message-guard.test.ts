@@ -53,6 +53,8 @@ interface Row {
   readonly accepted: readonly string[];
 }
 
+const ID = "a".repeat(32);
+
 const EXTENSION_PAGES = ["popup", "options tab"];
 const TABS = ["content script", "lookalike page"];
 
@@ -64,7 +66,7 @@ const TABLE: Record<string, Row> = {
   "report:export": {
     message: {
       kind: "report:export",
-      id: 12,
+      id: ID,
       format: "pdf",
       host: "example.com",
     },
@@ -172,11 +174,12 @@ describe("validateMessage: scan:url", () => {
 });
 
 describe("validateMessage: report:export", () => {
+  // A v4 scan id.
   const exp = (extra: Record<string, unknown>) =>
     validateMessage(
       {
         kind: "report:export",
-        id: 5,
+        id: ID,
         format: "pdf",
         host: "example.com",
         ...extra,
@@ -185,22 +188,23 @@ describe("validateMessage: report:export", () => {
       ctx,
     );
 
-  it("accepts a safe integer id and each documented format", () => {
+  it("accepts a 32 character hex id and each documented format", () => {
     for (const format of ["sarif", "pdf", "md", "json"]) {
       expect(exp({ format })?.kind, format).toBe("report:export");
     }
-    expect(exp({ id: Number.MAX_SAFE_INTEGER })?.kind).toBe("report:export");
   });
 
-  it("refuses an id that is not a positive safe integer", () => {
+  it("refuses an id that is not 32 lowercase hex characters", () => {
     for (const id of [
       0,
-      -1,
+      12,
       1.5,
       NaN,
-      Infinity,
-      Number.MAX_SAFE_INTEGER + 1,
       "12",
+      "A".repeat(32),
+      "a".repeat(31),
+      "a".repeat(33),
+      `${"a".repeat(32)}/../auth/me`,
       "../../auth/me",
       null,
       undefined,

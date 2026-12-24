@@ -3,7 +3,7 @@
 (() => {
   const page = location.pathname.split("/").pop();
   const url = "https://shop.example.com/";
-  const me = { userId: 1, email: "you@example.com", name: null, plan: "pro_supporter", role: "user", totpEnabled: false, twoFactorMethod: null, avatarUrl: null };
+  const me = { userId: 1, email: "you@example.com", name: null, plan: "pro", role: "user", totpEnabled: false, twoFactorMethod: null, avatarUrl: null };
   const finding = (id, severity, title, description) => ({ id, severity, title, description, category: "headers", evidence: "" });
   const result = {
     url,
@@ -11,7 +11,7 @@
     duration: 2100,
     dangerScore: 6,
     summary: { critical: 0, high: 2, medium: 1, low: 0, info: 0, total: 3 },
-    scanPublicId: "0".repeat(32),
+    id: "0".repeat(32),
     findings: [
       finding("a", "high", "Missing Content-Security-Policy header", "No policy limits where scripts may load from."),
       finding("b", "high", "Session cookie lacks the Secure flag", "The cookie can be sent over plain HTTP."),
@@ -43,7 +43,7 @@
     tabs: { query: async () => [{ id: 1, url }], create: async () => {}, sendMessage: async () => {} },
   };
   window.fetch = async (input) => {
-    const ok = String(input).endsWith("/api/v3/auth/me");
+    const ok = String(input).endsWith("/api/v4/auth/me");
     return new Response(JSON.stringify(ok ? me : {}), { status: ok ? 200 : 404 });
   };
 

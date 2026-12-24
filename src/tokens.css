@@ -29,7 +29,7 @@
   --vr-primary-text: #0658bc;
   --vr-primary-fg: #14181f;
   --vr-success: #126932;
-  --vr-warning: #7f5305;
+  --vr-warning: #764c05;
   --vr-danger: #b11b1b;
   --vr-info: #555b68;
   --vr-shadow-overlay:
@@ -38,12 +38,12 @@
   --vr-sev-high: #8b3c04;
   --vr-sev-medium: #6c5204;
   --vr-sev-low: #0854a0;
-  --vr-sev-info: #5e6573;
+  --vr-sev-info: #535965;
   --vr-sev-critical-text: #9b0d0d;
   --vr-sev-high-text: #8b3c04;
   --vr-sev-medium-text: #6c5204;
   --vr-sev-low-text: #0854a0;
-  --vr-sev-info-text: #5e6573;
+  --vr-sev-info-text: #535965;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -64,16 +64,16 @@
     --vr-info: #909cad;
     --vr-shadow-overlay:
       0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
-    --vr-sev-critical: #ef4444;
+    --vr-sev-critical: #f7a1a1;
     --vr-sev-high: #f97415;
     --vr-sev-medium: #e7b008;
     --vr-sev-low: #429cf5;
-    --vr-sev-info: #7b899d;
-    --vr-sev-critical-text: #f15b5b;
+    --vr-sev-info: #8a96a8;
+    --vr-sev-critical-text: #f7a1a1;
     --vr-sev-high-text: #f97415;
     --vr-sev-medium-text: #e7b008;
     --vr-sev-low-text: #429cf5;
-    --vr-sev-info-text: #7e8ca0;
+    --vr-sev-info-text: #8a96a8;
   }
 }
 
@@ -89,7 +89,7 @@
   --vr-primary-text: #0658bc;
   --vr-primary-fg: #14181f;
   --vr-success: #126932;
-  --vr-warning: #7f5305;
+  --vr-warning: #764c05;
   --vr-danger: #b11b1b;
   --vr-info: #555b68;
   --vr-shadow-overlay:
@@ -98,12 +98,12 @@
   --vr-sev-high: #8b3c04;
   --vr-sev-medium: #6c5204;
   --vr-sev-low: #0854a0;
-  --vr-sev-info: #5e6573;
+  --vr-sev-info: #535965;
   --vr-sev-critical-text: #9b0d0d;
   --vr-sev-high-text: #8b3c04;
   --vr-sev-medium-text: #6c5204;
   --vr-sev-low-text: #0854a0;
-  --vr-sev-info-text: #5e6573;
+  --vr-sev-info-text: #535965;
 }
 
 [data-theme="dark"] {
@@ -123,16 +123,16 @@
   --vr-info: #909cad;
   --vr-shadow-overlay:
     0 12px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --vr-sev-critical: #ef4444;
+  --vr-sev-critical: #f7a1a1;
   --vr-sev-high: #f97415;
   --vr-sev-medium: #e7b008;
   --vr-sev-low: #429cf5;
-  --vr-sev-info: #7b899d;
-  --vr-sev-critical-text: #f15b5b;
+  --vr-sev-info: #8a96a8;
+  --vr-sev-critical-text: #f7a1a1;
   --vr-sev-high-text: #f97415;
   --vr-sev-medium-text: #e7b008;
   --vr-sev-low-text: #429cf5;
-  --vr-sev-info-text: #7e8ca0;
+  --vr-sev-info-text: #8a96a8;
 }
 
 .badge.critical,

@@ -14,10 +14,13 @@ function policy(path: string, label: string): TemplateResult {
 }
 
 export function LegalLinks(): TemplateResult {
+  // Someone else operates a self-hosted instance, so only the hosted build says it.
+  const hosted = VULNRADAR.apiHost === "https://vulnradar.dev";
   return html`
     <nav class="legal-links" aria-label="Policies">
       ${policy("terms", "Terms")} ${policy("privacy", "Privacy")}
       ${policy("acceptable-use", "Acceptable use")}
+      ${hosted ? html`<span>VulnRadar is operated by WSLATL LLC</span>` : null}
     </nav>
   `;
 }

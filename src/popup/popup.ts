@@ -396,8 +396,8 @@ function RateLimitBar(): TemplateResult {
   const rl = state.rateLimitInfo;
   if (!rl || !state.me) return html``;
 
-  // Elite / unlimited: limit stored as a large sentinel or -1
-  if (rl.limit < 0 || rl.limit >= 99999) {
+  // Unlimited plans have a null limit.
+  if (rl.limit === null || rl.remaining === null) {
     return html`
       <div class="rate-limit rate-limit-unlimited">
         <span class="rate-unlimited-icon" aria-hidden="true">&#8734;</span>
@@ -568,7 +568,7 @@ function ResultPanel(r: ScanResult, isStale: boolean): TemplateResult {
               No findings from the checks that ran.
             </div>`
       }
-      ${r.scanHistoryId ? ExportBar(r) : null}
+      ${r.id ? ExportBar(r) : null}
       <div class="result-footer">
         <span
           >${formatCount(r.findings.length)}
@@ -579,7 +579,7 @@ function ResultPanel(r: ScanResult, isStale: boolean): TemplateResult {
           href="#"
           @click=${(e: Event) => {
             e.preventDefault();
-            openHistoryDetail(r.scanPublicId ?? "");
+            openHistoryDetail(r.id ?? "");
           }}
         >
           Full report <span aria-hidden="true">&rarr;</span>
@@ -598,7 +598,7 @@ const EXPORT_FORMATS: readonly { format: ReportFormat; label: string }[] = [
 
 /**
  * Export this scan as a real report file. Hits the same
- * GET /api/v3/history/[id]/report the dashboard and CI use, so the popup
+ * GET /api/v4/history/[id]/report the dashboard and CI use, so the popup
  * produces byte-identical output rather than a second, drifting formatter.
  * Only rendered once the scan has a history id (an unsaved scan has nothing
  * to export).
@@ -836,7 +836,7 @@ function HistoryRow(
   row: ScanHistoryRow,
   previous?: ScanHistoryRow,
 ): TemplateResult {
-  // A scan that never finished carries summary {}, findings_count 0 and
+  // A scan that never finished carries summary {}, findingsCount 0 and
   // duration 0, which is indistinguishable from a genuinely clean result
   // unless status is read. Drawing "0" in a green badge for an abandoned or
   // failed scan is the worst possible reading of it on a security product.
@@ -844,7 +844,7 @@ function HistoryRow(
   const summary = row.summary ?? {};
   const critical = (summary.critical ?? 0) + (summary.high ?? 0);
   const open = () => openHistoryDetail(row.id);
-  const delta = previous ? row.findings_count - previous.findings_count : null;
+  const delta = previous ? row.findingsCount - previous.findingsCount : null;
 
   return html`
     <div class="history-item">
@@ -869,7 +869,7 @@ function HistoryRow(
           }"
           title=${unfinished ? `This scan did not finish (${row.status})` : ""}
         >
-          ${unfinished ? "!" : row.findings_count}
+          ${unfinished ? "!" : row.findingsCount}
         </span>
         ${
           delta !== null && delta !== 0
@@ -883,7 +883,7 @@ function HistoryRow(
             : null
         }
         <span class="url">${truncateHostPath(row.url)}</span>
-        <span class="when">${formatRelative(row.scanned_at)}</span>
+        <span class="when">${formatRelative(row.scannedAt)}</span>
       </div>
       <button
         type="button"
@@ -1220,7 +1220,7 @@ function watchInProgressScan(url: string, timeLeftMs: number): void {
  */
 async function exportReport(r: ScanResult, format: ReportFormat) {
   if (state.exportingFormat) return;
-  const id = r.scanHistoryId;
+  const id = r.id;
   if (!id) return;
 
   let host = "scan";

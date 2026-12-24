@@ -45,10 +45,19 @@ export function scanResult(url: string, withFinding = false) {
     },
     dangerScore: withFinding ? 6 : 0,
     verdict: withFinding ? "caution" : "safe",
-    scanHistoryId: 5,
-    scanPublicId: "a".repeat(32),
+    id: "a".repeat(32),
   };
 }
+
+export const DEFAULT_QUOTA = {
+  scans: {
+    limit: 25,
+    used: 1,
+    remaining: 24,
+    resetsAt: "2026-12-22T00:00:00.000Z",
+  },
+  requests: null,
+};
 
 export function seedAuth(): void {
   storageData.auth = { apiKey: API_KEY, me: ME };
@@ -68,7 +77,16 @@ export interface FetchCall {
  * on the 3 second poll interval.
  */
 export function installFetch(
-  options: { reputation?: unknown; findings?: boolean } = {},
+  options: {
+    reputation?: unknown;
+    findings?: boolean;
+    /** What the scan start answers as `quota`; omitted when undefined. */
+    quota?: unknown;
+    /** Sent as the `id` of the scan start. */
+    scanId?: string;
+    /** Makes the status poll answer a failed scan with this sentence. */
+    failure?: string;
+  } = {},
 ) {
   const calls: FetchCall[] = [];
   let lastScanned = "";
@@ -83,8 +101,8 @@ export function installFetch(
         headers: { "content-type": "application/json" },
       });
 
-    if (url.pathname === "/api/v3/auth/me") return json(ME);
-    if (url.pathname === "/api/v3/scan/reputation") {
+    if (url.pathname === "/api/v4/auth/me") return json(ME);
+    if (url.pathname === "/api/v4/scan/reputation") {
       return json(
         options.reputation ?? {
           known: false,
@@ -100,13 +118,35 @@ export function installFetch(
       );
     }
     if (
-      url.pathname === "/api/v3/scan" ||
-      url.pathname === "/api/v3/scan/crawl"
+      url.pathname === "/api/v4/scan" ||
+      url.pathname === "/api/v4/scan/crawl"
     ) {
       lastScanned = (body as { url: string }).url;
-      return json({ scanId: 5, status: "running" });
+      return json(
+        {
+          id: options.scanId ?? "a".repeat(32),
+          status: "pending",
+          ...("quota" in options
+            ? options.quota === undefined
+              ? {}
+              : { quota: options.quota }
+            : { quota: DEFAULT_QUOTA }),
+        },
+        202,
+      );
     }
-    if (url.pathname.startsWith("/api/v3/scan/status/")) {
+    if (url.pathname.startsWith("/api/v4/scan/status/")) {
+      if (options.failure) {
+        return json({
+          id: "a".repeat(32),
+          status: "failed",
+          currentCategory: null,
+          categoriesCompleted: 0,
+          categoriesTotal: 1,
+          elapsedMs: 10,
+          errorMessage: options.failure,
+        });
+      }
       return json({
         status: "completed",
         currentCategory: null,
@@ -124,10 +164,10 @@ export function installFetch(
     /** Requests to a path, in order. */
     to: (pathname: string) => calls.filter((c) => c.url.pathname === pathname),
     reputation: () =>
-      calls.filter((c) => c.url.pathname === "/api/v3/scan/reputation"),
+      calls.filter((c) => c.url.pathname === "/api/v4/scan/reputation"),
     scans: () =>
       calls.filter(
-        (c) => c.method === "POST" && c.url.pathname === "/api/v3/scan",
+        (c) => c.method === "POST" && c.url.pathname === "/api/v4/scan",
       ),
   };
 }

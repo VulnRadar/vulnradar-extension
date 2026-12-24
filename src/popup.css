@@ -1469,6 +1469,7 @@ select:focus-visible,
 .legal-links {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px 12px;
   font-size: 11px;
 }
@@ -1481,4 +1482,5 @@ select:focus-visible,
    its buttons, in the order the keyboard reaches them. */
 .popup-footer .legal-links {
   order: -1;
+  justify-content: center;
 }

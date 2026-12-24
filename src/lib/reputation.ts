@@ -1,4 +1,4 @@
-// Site-visit reputation lookups: GET /api/v3/scan/reputation?host=<hostname>.
+// Site-visit reputation lookups: GET /api/v4/scan/reputation?host=<hostname>.
 // Tells the content script whether a host has been scanned before, so it
 // can show a small "known / not scanned yet" popup on page load.
 //
@@ -209,7 +209,7 @@ export async function cacheReputationFromScan(
       info: result.summary.info,
     },
     lastScannedAt: result.scannedAt,
-    scanId: result.scanHistoryId ?? null,
+    scanId: result.id ?? null,
   });
 }
 
