@@ -129,14 +129,8 @@ function looksSignedIn(): boolean {
 
 function reportPage(): void {
   if (!/^https?:/.test(location.protocol)) return;
-  // A raw non-HTML resource viewed directly (an image, a PDF, a plain-text
-  // file) gets a browser-generated minimal document, not a real page -- the
-  // content script still runs and successfully renders the card's DOM into
-  // its shadow root, but some hosts (GitHub's private-user-images CDN,
-  // confirmed by report) serve a CSP on these responses strict enough to
-  // block even shadow-DOM-scoped inline <style>, so the card renders
-  // completely unstyled. There's no meaningful "scan this site" affordance
-  // for a raw file URL anyway, so skip it rather than fight the CSP.
+  // A raw file viewed directly (an image, a PDF, plain text) gets a
+  // browser-made document, not a real page, so there is no site to scan.
   if (document.contentType !== "text/html") return;
   if (location.hostname === OWN_APP_HOST) return;
   if (

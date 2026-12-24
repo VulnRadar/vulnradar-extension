@@ -131,6 +131,13 @@ function ensureRoot(): ShadowRoot {
   // to read it or press its buttons. This module keeps the only reference.
   // Isolation of styles in both directions is the same either way.
   shadowRoot = host.attachShadow({ mode: "closed" });
+  // Set through textContent, not in the lit template: only then does the browser
+  // see the styles as the extension's own. A site whose CSP blocks inline
+  // styles would otherwise drop them, and the card would land unstyled at the
+  // end of the page instead of in its corner.
+  const style = document.createElement("style");
+  style.textContent = CARD_CSS;
+  shadowRoot.appendChild(style);
   // Escape closes the card, the way it closes the options page's confirm
   // dialog. Bound to the host element rather than to the document on purpose:
   // this listener only ever fires while focus is INSIDE the card, so it can
@@ -285,9 +292,6 @@ function Chrome(
   onDismiss: () => void,
 ): TemplateResult {
   return html`
-    <style>
-      ${CARD_CSS}
-    </style>
     <!-- role="complementary" with a name, not a bare <div>: this is an
          extension panel floating over somebody else's page, and without a
          landmark and a label a screen reader user meets it as loose text with
