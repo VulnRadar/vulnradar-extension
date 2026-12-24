@@ -3,11 +3,10 @@
 // scoped to the extension profile (not synced to Google) and survives
 // browser restarts.
 //
-// Schema versioning: when an OLDER version is explicitly present, only the
-// derived caches are dropped (DERIVED_CACHE_KEYS); the API key, the settings
-// and the mute lists are the user's own and survive a bump. Missing
-// schemaVersion = fresh install; we merge with DEFAULT rather than wiping
-// (prevents the API key from being erased on every background-page reload).
+// Schema versioning: on an older version, or none, only the derived caches are
+// dropped (DERIVED_CACHE_KEYS); the API key, the settings and the mute lists
+// are the user's own and survive a bump. We never wipe (that would erase the
+// API key on a background-page reload).
 
 import browser from "webextension-polyfill";
 import type Browser from "webextension-polyfill";
@@ -269,45 +268,33 @@ export function normalizeSettings(raw: Partial<Settings> | null): Settings {
 }
 
 /**
- * Loads the full stored snapshot. When an older schema version is explicitly
- * present (a real upgrade) the derived caches are removed and the version is
- * stamped, and everything the user owns is kept. Missing schemaVersion means
- * a profile nothing has stamped yet: merge with DEFAULT to preserve any keys
- * already written (e.g. auth written by pasteKey()), and stamp the current
- * version so the next bump has something to compare against.
+ * Loads the full stored snapshot. When the stored schema version is older, or
+ * missing, the derived caches are removed and the version is stamped, and
+ * everything the user owns is kept. Before 0.2.3 the version was written only
+ * when Options saved a setting, so a missing one can sit on caches in an old
+ * shape. On a fresh install there is nothing to remove.
  */
 export async function loadAll(): Promise<StorageShape> {
   const raw = (await browser.storage.local.get(null)) as Partial<
     Record<string, unknown>
   >;
   if (
-    typeof raw.schemaVersion === "number" &&
+    typeof raw.schemaVersion !== "number" ||
     raw.schemaVersion < STORAGE_SCHEMA_VERSION
   ) {
     // The auto-scan cooldowns and offered scans hold no scan result, so a
     // bump keeps them: clearing them would make auto-scan run again on every
     // site it just scanned, each run costing a daily scan.
     const stale = DERIVED_CACHE_KEYS.filter((key) => !KEPT_ON_BUMP.has(key));
-    await browser.storage.local.remove([...stale]);
-    await browser.storage.local.set({
-      schemaVersion: STORAGE_SCHEMA_VERSION,
-    });
-    for (const key of stale) delete raw[key];
-    raw.schemaVersion = STORAGE_SCHEMA_VERSION;
-  } else if (typeof raw.schemaVersion !== "number") {
-    // Nothing stamped this profile. Before 0.2.3 the version was written only
-    // when Options saved a setting (the whole-snapshot save that has since
-    // gone), so a fresh install, or anyone who never changed one, had none, and
-    // a later bump would have read "missing" as "fresh" and left their caches
-    // in the old shape. Everything stored so far was written by a release that
-    // shares the current shape, so the current version is the right stamp.
     try {
+      await browser.storage.local.remove([...stale]);
       await browser.storage.local.set({
         schemaVersion: STORAGE_SCHEMA_VERSION,
       });
     } catch {
       /* storage unavailable: the next load tries again */
     }
+    for (const key of stale) delete raw[key];
     raw.schemaVersion = STORAGE_SCHEMA_VERSION;
   }
   const merged = { ...DEFAULT, ...raw } as StorageShape;
