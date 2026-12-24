@@ -49,6 +49,13 @@ describe("what the script in every page may touch", () => {
     expect(detector).toMatch(/pinHostStyles\(host\)/);
   });
 
+  // Firefox drops a <style> that comes out of a lit template on a site whose
+  // CSP blocks inline styles, and the card then lands at the end of the page.
+  it("attaches the card's styles itself, not through a lit template", () => {
+    expect(card).not.toMatch(/<style>/);
+    expect(card).toMatch(/style\.textContent = CARD_CSS/);
+  });
+
   it("has a card button that opens settings instead of switching alerts off", () => {
     expect(card).toMatch(/Alert settings/);
     expect(card).not.toMatch(/>\s*Turn off\s*</);

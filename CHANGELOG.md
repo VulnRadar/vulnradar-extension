@@ -2,6 +2,12 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-24
+
+### Fixed
+
+- In Firefox, the site alert card showed up unstyled at the bottom of the page on sites whose security policy blocks inline styles. It now appears in the corner you chose, top right by default, on those sites too.
+
 ## [0.3.0] - 2026-12-24
 
 Needs a VulnRadar server on 4.0 or later (vulnradar.dev is).
