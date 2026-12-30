@@ -13,7 +13,8 @@
     "css-what": "8.1.0",
     "semver": "7.8.6",
     "domutils": "$domutils",
-    "parse5": "8.1.1"
+    "parse5": "8.1.1",
+    "node-forge": "1.5.0"
   },
   "devDependencies": {
     "domutils": "file:./domutils",
