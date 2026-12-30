@@ -64,6 +64,55 @@ function sentToTab(kind: string) {
     .filter((p) => p.kind === kind);
 }
 
+// Each browser takes only one of the two: see reportUrl in service-worker.ts.
+describe("report exports", () => {
+  const message = {
+    kind: "report:export",
+    id: "a".repeat(32),
+    format: "json",
+    host: "shop.example.com",
+  };
+
+  async function exportedUrl(): Promise<string> {
+    seedAuth();
+    installFetch();
+    expect(await deliver(await boot(), message, POPUP)).toEqual({ ok: true });
+    const [options] = fake.downloads.download.mock.calls[0] as unknown as [
+      { url: string; filename: string },
+    ];
+    expect(options.filename).toBe(
+      `vulnradar-shop.example.com-${message.id}.json`,
+    );
+    return options.url;
+  }
+
+  it("hands a background page's download a blob: URL (Firefox)", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout"] });
+    try {
+      const revoke = vi.spyOn(URL, "revokeObjectURL");
+      const url = await exportedUrl();
+      expect(url).toMatch(/^blob:/);
+      expect(revoke).not.toHaveBeenCalled();
+      vi.runAllTimers();
+      expect(revoke).toHaveBeenCalledWith(url);
+    } finally {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("hands a service worker's download a data: URL (Chrome)", async () => {
+    const original = URL.createObjectURL;
+    // A service worker has no such function.
+    (URL as { createObjectURL?: unknown }).createObjectURL = undefined;
+    try {
+      expect(await exportedUrl()).toMatch(/^data:/);
+    } finally {
+      URL.createObjectURL = original;
+    }
+  });
+});
+
 describe("the router refuses what the sender may not send", () => {
   it("ignores scan:url and report:export from a web page's content script", async () => {
     seedAuth();
