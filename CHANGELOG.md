@@ -2,6 +2,13 @@
 
 All notable changes to the VulnRadar browser extension. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-30
+
+### Fixed
+
+- Exporting a report (PDF, SARIF, Markdown or JSON) works in Firefox again. It failed with "Type error for parameter options" because Firefox does not accept the kind of address the report was handed over with.
+- The export buttons no longer stay disabled for up to five minutes when the file was saved very quickly.
+
 ## [0.3.1] - 2026-12-24
 
 ### Fixed

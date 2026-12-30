@@ -761,28 +761,18 @@ async function handleSnoozeSite(host: string): Promise<{ ok: true }> {
   return { ok: true };
 }
 
-/** How long to keep a report's blob URL alive waiting on the browser's
- *  save dialog before giving up and revoking it (5 minutes). */
-const REPORT_DOWNLOAD_SETTLE_MS = 5 * 60 * 1000;
+/** How long a report's blob URL is kept for the browser to read (5 minutes). */
+const REPORT_URL_LIFETIME_MS = 5 * 60 * 1000;
 
 /**
  * Download a generated report for one scan. Runs HERE rather than in the
  * popup because the popup is torn down the moment it loses focus, which the
  * browser's own save dialog does.
  *
- * The payload goes to browser.downloads as a data: URL, NOT a blob URL.
- * URL.createObjectURL is [Exposed=(Window,DedicatedWorker,SharedWorker)] and
- * is not defined in a service worker at all, so on Chrome, Edge and Brave
- * (manifest/chrome.json runs background.js as a service_worker) every export
- * threw "URL.createObjectURL is not a function", the catch below turned it
- * into a returned error, and the popup printed that string in its export
- * banner. Every PDF, SARIF, Markdown and JSON export was broken for every
- * Chrome user. Firefox was fine, because manifest/firefox.json uses a
- * background page, which has the DOM. tsconfig.json lists both "DOM" and
- * "WebWorker" in `lib` for the whole source tree, so it type-checked.
- *
- * A data: URL needs no lifetime management, which also removes the
- * revoke-after-settle dance this function used to need.
+ * No single kind of URL works in both browsers. Chrome runs this file as a
+ * service worker, which has no URL.createObjectURL, so it needs a data: URL.
+ * Firefox runs it as a background page and refuses a data: URL in
+ * downloads.download ("Access denied for URL data:"), so it needs a blob: URL.
  */
 /** The file extension each report format is saved with. SARIF was being
  *  written as .json, which is valid but stops GitHub code scanning and most
@@ -812,6 +802,15 @@ function bytesToDataUrl(bytes: ArrayBuffer, contentType: string): string {
   return `data:${contentType};base64,${btoa(binary)}`;
 }
 
+function reportUrl(bytes: ArrayBuffer, contentType: string): string {
+  if (typeof URL.createObjectURL !== "function") {
+    return bytesToDataUrl(bytes, contentType);
+  }
+  const url = URL.createObjectURL(new Blob([bytes], { type: contentType }));
+  setTimeout(() => URL.revokeObjectURL(url), REPORT_URL_LIFETIME_MS);
+  return url;
+}
+
 async function handleReportExport(
   id: string,
   format: ReportFormat,
@@ -826,28 +825,10 @@ async function handleReportExport(
     const safeHost = (host || "scan").replace(/[^a-zA-Z0-9._-]/g, "-");
     const filename = `vulnradar-${safeHost}-${id}.${REPORT_EXTENSIONS[format]}`;
 
-    const downloadId = await browser.downloads.download({
-      url: bytesToDataUrl(bytes, contentType),
+    await browser.downloads.download({
+      url: reportUrl(bytes, contentType),
       filename,
       saveAs: true,
-    });
-
-    // Hold the object URL alive until the download is no longer in
-    // progress, then revoke it so the blob can be collected.
-    await new Promise<void>((resolve) => {
-      const done = (delta: Browser.Downloads.OnChangedDownloadDeltaType) => {
-        if (delta.id !== downloadId) return;
-        if (delta.state?.current === "in_progress") return;
-        browser.downloads.onChanged.removeListener(done);
-        resolve();
-      };
-      browser.downloads.onChanged.addListener(done);
-      // Backstop: if the user leaves the save dialog open (or the browser
-      // never reports a terminal state), don't hang this handler forever.
-      setTimeout(() => {
-        browser.downloads.onChanged.removeListener(done);
-        resolve();
-      }, REPORT_DOWNLOAD_SETTLE_MS);
     });
 
     return { ok: true };

@@ -135,6 +135,7 @@ export function installFetch(
         202,
       );
     }
+    if (url.pathname.endsWith("/report")) return json({});
     if (url.pathname.startsWith("/api/v4/scan/status/")) {
       if (options.failure) {
         return json({
