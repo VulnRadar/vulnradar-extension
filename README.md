@@ -114,7 +114,7 @@ Please report vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes
 
 ## License
 
-Copyright (C) 2026 the VulnRadar authors. Licensed under the [GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`). The VulnRadar name and logo are not covered by this license.
+Copyright (C) 2026-2027 the VulnRadar authors. Licensed under the [GNU General Public License v3.0 only](LICENSE) (`GPL-3.0-only`). The VulnRadar name and logo are not covered by this license.
 
 Both store packages carry the license and the notices in [THIRD-PARTY.md](THIRD-PARTY.md) for the MPL-2.0 (`webextension-polyfill`) and BSD-3-Clause (`lit-html`) code built into them.
 
