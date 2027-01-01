@@ -101,6 +101,18 @@ describe("report exports", () => {
     }
   });
 
+  it.each([
+    // Firefox's and Chrome's own wording for a dismissed save dialog.
+    ["Download canceled by the user", { ok: true }],
+    ["USER_CANCELED", { ok: true }],
+    ["FILE_NO_SPACE", { error: "FILE_NO_SPACE" }],
+  ])("answers a download refused with %s", async (reason, answer) => {
+    seedAuth();
+    installFetch();
+    fake.downloads.download.mockRejectedValueOnce(new Error(reason));
+    expect(await deliver(await boot(), message, POPUP)).toEqual(answer);
+  });
+
   it("hands a service worker's download a data: URL (Chrome)", async () => {
     const original = URL.createObjectURL;
     // A service worker has no such function.

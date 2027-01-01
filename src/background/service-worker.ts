@@ -836,7 +836,11 @@ async function handleReportExport(
     if (err instanceof VulnRadarApiError) {
       return { error: err.body.error || `API error ${err.status}` };
     }
-    return { error: err instanceof Error ? err.message : String(err) };
+    const message = err instanceof Error ? err.message : String(err);
+    // Closing the save dialog is the user's choice, not a failure. Firefox says
+    // "Download canceled by the user", Chrome "USER_CANCELED".
+    if (/canceled by the user|USER_CANCELED/.test(message)) return { ok: true };
+    return { error: message };
   }
 }
 
